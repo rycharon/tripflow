@@ -15,6 +15,7 @@ __pycache__/
 .coverage
 htmlcov/
 node_modules/
+.npm-cache/
 
 # Runtime databases, logs and local test reports
 .tripflow/

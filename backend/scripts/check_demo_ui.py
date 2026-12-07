@@ -78,9 +78,10 @@ def run_desktop(browser, base, screenshots):
     new_demo(page)
     body = "第2天南京博物院临时闭馆，帮我找个顺路的室内景点"
     page.locator("#message").fill(body)
-    with page.expect_request(lambda request: request.method == "POST" and request.url.endswith("/replan")) as request:
+    with page.expect_request(lambda request: request.method == "POST" and request.url.endswith("/api/agui")) as request:
         page.get_by_role("button", name="生成调整方案").click()
-    assert request.value.post_data_json["message"] == body
+    assert request.value.post_data_json["messages"][-1]["content"] == body
+    assert request.value.post_data_json["forwardedProps"]["action"] == "replan"
     expect(page.locator("#pending-title")).to_contain_text("待确认")
     before_reject = snapshot(page, base)
     page.get_by_role("button", name="保留原行程").click()

@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from fastapi.testclient import TestClient
@@ -10,9 +11,15 @@ class DemoPageTests(unittest.TestCase):
         with TestClient(create_app(Settings(db_path=":memory:"))) as client:
             page = client.get("/")
             self.assertEqual(page.status_code, 200)
-            self.assertIn("南京行程工作台", page.text)
-            for name in ("styles.css", "app.js", "route-map.js"):
-                self.assertEqual(client.get(f"/assets/{name}").status_code, 200)
+            self.assertIn('id="root"', page.text)
+            assets = re.findall(r'(?:src|href)="(/assets/[^\"]+)"', page.text)
+            self.assertTrue(any(path.endswith(".js") for path in assets))
+            self.assertTrue(any(path.endswith(".css") for path in assets))
+            for path in assets:
+                self.assertEqual(client.get(path).status_code, 200)
+            redirected = client.get("/copilot?trip=existing-thread", follow_redirects=False)
+            self.assertEqual(redirected.status_code, 307)
+            self.assertEqual(redirected.headers["location"], "/?trip=existing-thread")
             demo = client.get("/api/demo").json()
             self.assertIsNone(demo["map"])
             self.assertEqual(len(demo["places"]), 11)

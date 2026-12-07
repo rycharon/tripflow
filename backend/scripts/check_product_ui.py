@@ -104,18 +104,22 @@ def copilot(browser, base):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base)
     initial_plan(page, "南京")
-    page.get_by_role("link", name="CopilotKit").click()
-    expect(page.get_by_role("heading", name="已提交行程")).to_be_visible(timeout=20000)
-    expect(page.locator(".panel").first).to_contain_text("南京 · v1", timeout=20000)
-    page.locator("#copilot-message").fill("第2天南京博物院闭馆了，请找室内替代")
+    before = trip_state(page, base)
+    page.goto(f"{base}/copilot?trip={before['thread_id']}")
+    expect(page.locator("#version")).to_have_text("v1")
+    assert "/copilot" not in page.url
+    page.locator("#message").fill("第2天南京博物院闭馆了，请找室内替代")
     page.get_by_role("button", name="生成调整方案").click()
     expect(page.get_by_role("button", name="接受调整")).to_be_visible()
     page.reload()
     expect(page.get_by_role("button", name="接受调整")).to_be_visible()
     page.get_by_role("button", name="接受调整").click()
-    expect(page.locator(".panel").first).to_contain_text("南京 · v2")
-    page.get_by_role("link", name="返回行程工作台").click()
     expect(page.locator("#version")).to_have_text("v2")
+    final = trip_state(page, base)
+    assert final["thread_id"] == before["thread_id"]
+    assert final["trip"]["days"][0] == before["trip"]["days"][0]
+    assert final["trip"]["days"][2] == before["trip"]["days"][2]
+    expect(page.locator(".conversation-history")).to_contain_text("闭馆")
     assert not errors, errors
     print("CopilotKit and AG-UI use the same persisted trip.", flush=True)
     page.close()

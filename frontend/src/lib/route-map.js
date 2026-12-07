@@ -157,8 +157,16 @@ export class RouteMap {
     this.data = { reference: [], markers: [], lines: [], legend: [] };
     this.zoom = 1;
     this.overlays = [];
-    const observer = new ResizeObserver(() => this.draw());
-    observer.observe(elements.stage);
+    this.observer = new ResizeObserver(() => this.draw());
+    this.observer.observe(elements.stage);
+  }
+
+  destroy() {
+    this.disposed = true;
+    this.observer.disconnect();
+    clearTimeout(this.deadline);
+    this.onlineScript?.remove();
+    this.online?.destroy();
   }
 
   setData(data) {
@@ -191,6 +199,7 @@ export class RouteMap {
   }
 
   draw(reset = false) {
+    if (this.disposed) return;
     if (this.onlineReady) {
       if (reset) this.drawOnline();
       return;
@@ -257,6 +266,7 @@ export class RouteMap {
     if (!settings) return;
     const { layer, map, schematic, north } = this.elements;
     const useSchematic = () => {
+      if (this.disposed) return;
       this.onlineReady = false;
       if (this.online) this.online.destroy();
       this.online = null;
@@ -269,23 +279,24 @@ export class RouteMap {
 
     window._AMapSecurityConfig = { serviceHost: new URL(settings.service_host, location.origin).href };
     const script = document.createElement("script");
+    this.onlineScript = script;
     const url = new URL("https://webapi.amap.com/maps");
     url.search = new URLSearchParams({ v: "2.0", key: settings.key }).toString();
     script.src = url.toString();
     script.async = true;
     let settled = false;
-    const deadline = window.setTimeout(() => {
+    const deadline = this.deadline = window.setTimeout(() => {
       settled = true;
       useSchematic();
     }, 7000);
     script.addEventListener("error", () => {
-      if (settled) return;
+      if (settled || this.disposed) return;
       settled = true;
       clearTimeout(deadline);
       useSchematic();
     });
     script.addEventListener("load", () => {
-      if (settled) return;
+      if (settled || this.disposed) return;
       if (!window.AMap?.Map) {
         settled = true;
         clearTimeout(deadline);
@@ -296,7 +307,7 @@ export class RouteMap {
         map.hidden = false;
         this.online = new window.AMap.Map(map.id, { center: [118.806, 32.041], zoom: 12, viewMode: "2D" });
         this.online.on("complete", () => {
-          if (settled) return;
+          if (settled || this.disposed) return;
           settled = true;
           clearTimeout(deadline);
           try {

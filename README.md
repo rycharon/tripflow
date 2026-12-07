@@ -16,7 +16,7 @@ Windows 环境下，在项目目录执行：
 - 主界面支持闭馆、跨日移动、延误和天气监控。刷新后可继续确认已保存的草案。
 - 出行服务提供住宿、跨城路线、开放时段及公开票价查询，同时给出相应来源与查询入口。
 - 沙箱预订支持报价、确认、模拟支付、取消和退款。实时房态、余票与实时价格由供应渠道核实。
-- [CopilotKit 界面](http://127.0.0.1:8014/copilot) 通过 AG-UI 使用同一行程会话。
+- React + CopilotKit 工作台通过 AG-UI 使用行程会话。原 `/copilot?trip=...` 链接跳转到统一工作台。
 
 ## 本地配置
 
@@ -44,6 +44,16 @@ py -3.11 -m venv .venv
 uv pip install --python .\.venv\Scripts\python.exe -r backend/requirements.txt
 ```
 
-CopilotKit 浏览器包已构建到项目中，启动时无需 Node。需要修改 CopilotKit 源码时，可在 `frontend/copilot` 执行 `npm ci` 和 `npm run build`。
+React 浏览器包位于 `frontend/dist`，启动产品时无需 Node。修改前端时，在 `frontend` 目录执行以下命令。
 
-[产品验收记录](docs/10-产品验收记录.md) · [真实模型评测](backend/eval/results/paired-live-product.json)
+```powershell
+npm ci
+npm run typecheck
+npm run build
+```
+
+开发时可用 `npm run dev` 启动 Vite，API 请求由开发代理转给本机 8014 端口。后端仍通过启动脚本运行。
+
+客户端使用 `operation_id` 记录创建、重排与回复操作。刷新或网络断开后会查回原操作，服务重启中断的运行可以显式继续。具体字段与接口见 [阶段 0 契约](docs/13-阶段0基线与接口契约.md)。
+
+[本轮重构验收](docs/14-阶段0至2验收记录.md) · [技术栈与代码框架](docs/11-技术栈与代码框架.md) · [原产品验收](docs/10-产品验收记录.md) · [真实模型评测](backend/eval/results/paired-live-product.json)

@@ -17,6 +17,14 @@
   --number: "Consolas", "SFMono-Regular", monospace;
 }
 
+.conversation-history { margin: 0 20px 16px; font-size: .9rem; }
+.conversation-history summary { cursor: pointer; color: var(--muted); padding-block: 7px; }
+.conversation-history ol { list-style: none; max-height: 260px; overflow-y: auto; padding: 0; }
+.conversation-history li { padding: 10px 12px; border-radius: 8px; margin-top: 8px; background: var(--paper); }
+.conversation-history li span { display: block; color: var(--muted); font-size: .78rem; margin-bottom: 3px; }
+.conversation-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.conversation-history .user-message { background: var(--moss); }
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
@@ -61,7 +69,7 @@ h2 { font-size: 1.16rem; line-height: 1.35; letter-spacing: -.015em; }
   overflow: hidden;
   color: #fff;
   background: linear-gradient(90deg, #123d35 0%, #123d35ef 24%, #153f35ba 46%, #193d3529 75%, #172f2854 100%),
-    url("/assets/nanjing-wall-dawn.png") 50% 52% / cover, var(--forest);
+    url("../../assets/nanjing-wall-dawn.png") 50% 52% / cover, var(--forest);
   box-shadow: 0 12px 28px -16px #213d36aa;
 }
 .page-top[data-city="苏州"] { background: linear-gradient(115deg, #123d35 12%, #2e6a56 100%); }
