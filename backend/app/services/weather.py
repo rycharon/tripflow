@@ -1,0 +1,118 @@
+"""Persist weather watches and compare provider forecasts with itinerary dates."""
+
+import asyncio
+import logging
+from datetime import datetime, timedelta, timezone
+from time import time
+from typing import Literal
+
+import aiosqlite
+import httpx2
+
+from backend.app.integrations.weather import amap_forecast
+from backend.app.schemas.weather import WatchInput, WeatherDay, WeatherWatch
+
+LOCAL_TZ = timezone(timedelta(hours=8))
+
+
+class WeatherMonitor:
+    def __init__(self, connection: aiosqlite.Connection, sessions, settings):
+        self.connection = connection
+        self.sessions = sessions
+        self.settings = settings
+        self.lock = asyncio.Lock()
+
+    async def setup(self):
+        await self.connection.execute("PRAGMA busy_timeout=5000")
+        await self.connection.execute("""
+            CREATE TABLE IF NOT EXISTS tripflow_weather (
+                thread_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL,
+                due REAL NOT NULL, snapshot TEXT NOT NULL
+            )
+        """)
+        await self.connection.commit()
+
+    async def read(self, thread_id: str) -> WeatherWatch:
+        async with self.connection.execute("SELECT snapshot FROM tripflow_weather WHERE thread_id=?", (thread_id,)) as cursor:
+            row = await cursor.fetchone()
+        return WeatherWatch.model_validate_json(row[0]) if row else WeatherWatch(data_mode=self.settings.data_mode)
+
+    async def _save(self, thread_id, state):
+        await self.connection.execute("""
+            INSERT INTO tripflow_weather(thread_id,enabled,due,snapshot) VALUES (?,?,?,?)
+            ON CONFLICT(thread_id) DO UPDATE SET enabled=excluded.enabled,
+                due=excluded.due,snapshot=excluded.snapshot
+        """, (thread_id, state.enabled, time() + self.settings.weather_interval, state.model_dump_json()))
+        await self.connection.commit()
+        return state
+
+    async def _fetch(self, snapshot, enabled):
+        checked = datetime.now(LOCAL_TZ).isoformat(timespec="seconds")
+        trip = snapshot.trip
+        if snapshot.data_mode != self.settings.data_mode:
+            return WeatherWatch(enabled=enabled, data_mode=snapshot.data_mode, status="upstream_unavailable",
+                                checked_at=checked, message="请在原数据模式下检查此行程。")
+        if snapshot.data_mode == "fixture":
+            published = None
+            table = {str(day.date): (("小雨", "阴") if day.day_index == 2 else ("多云", "晴"))
+                     for day in trip.days}
+        else:
+            try:
+                published, table = await amap_forecast(trip.intent.destination, self.settings.amap_key, self.settings.direct)
+            except (httpx2.HTTPError, ValueError, KeyError, TypeError):
+                return WeatherWatch(enabled=enabled, data_mode=snapshot.data_mode, status="upstream_unavailable",
+                                    checked_at=checked, message="高德天气暂不可用，保留上一份行程。")
+        days = []
+        for day in trip.days:
+            condition, night = table.get(str(day.date), (None, None))
+            days.append(WeatherDay(date=str(day.date), day_index=day.day_index, condition=condition,
+                                   night_condition=night,
+                                   needs_attention=any(mark in (condition or "") for mark in ("雨", "雷", "雪", "冰雹", "台风"))))
+        ready = any(day.condition is not None for day in days)
+        message = ("固定样例用于演示天气提醒。" if snapshot.data_mode == "fixture" else
+                   "依据高德预报提醒。没有预报的日期暂不判断。")
+        if not ready:
+            message = "本次预报未覆盖行程日期。"
+        return WeatherWatch(enabled=enabled, data_mode=snapshot.data_mode, checked_at=checked,
+                            published_at=published, days=days, status="ready" if ready else "outside_forecast",
+                            message=message)
+
+    async def check(self, snapshot, enabled: bool | None = None, *, only_if_enabled: bool = False):
+        async with self.lock:
+            previous = await self.read(snapshot.thread_id)
+            if only_if_enabled and not previous.enabled:
+                return previous
+            watch = previous.enabled if enabled is None else enabled
+            if watch is False and enabled is False:
+                return await self._save(snapshot.thread_id, previous.model_copy(update={"enabled": False}))
+            updated = await self._fetch(snapshot, watch)
+            if updated.status == "upstream_unavailable" and previous.days:
+                updated = updated.model_copy(update={
+                    "days": previous.days, "published_at": previous.published_at,
+                    "message": updated.message + " 下方仍显示前一次预报。",
+                })
+            return await self._save(snapshot.thread_id, updated)
+
+    async def due(self):
+        async with self.connection.execute(
+            "SELECT thread_id FROM tripflow_weather WHERE enabled=1 AND due<=? ORDER BY due LIMIT 20", (time(),)
+        ) as cursor:
+            return [row[0] for row in await cursor.fetchall()]
+
+    async def run(self):
+        while True:
+            try:
+                due = await self.due()
+            except aiosqlite.Error as error:
+                logging.getLogger(__name__).warning("Weather schedule unavailable: %s", type(error).__name__)
+                due = []
+            for thread_id in due:
+                try:
+                    snapshot = await self.sessions.get(thread_id)
+                    if snapshot.trip is not None:
+                        expired = (snapshot.data_mode == "live" and
+                                   max(day.date for day in snapshot.trip.days) < datetime.now(LOCAL_TZ).date())
+                        await self.check(snapshot, False if expired else None, only_if_enabled=True)
+                except Exception as error:
+                    logging.getLogger(__name__).warning("Weather check unavailable: %s", type(error).__name__)
+            await asyncio.sleep(min(self.settings.weather_interval, 30))

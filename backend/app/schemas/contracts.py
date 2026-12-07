@@ -10,7 +10,7 @@ class OperationCommand(BaseModel):
     action: Literal["create", "replan", "resume"]
     thread_id: str | None = None
     message: str | None = None
-    expected_version: int | None = None
+    expected_version: int | None = Field(default=None, strict=True, ge=0)
     run_id: str | None = None
     request_id: str | None = None
     response: dict[str, Any] | None = None
@@ -39,8 +39,4 @@ class OperationView(BaseModel):
     status: Literal["queued", "running", "interrupted", "completed", "failed"]
     snapshot: dict[str, Any] | None = None
     error: dict[str, Any] | None = None
-
-
-class RecoveryRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    operation_id: str = Field(min_length=1, max_length=128)
+    can_recover: bool = False
