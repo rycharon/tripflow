@@ -1,0 +1,260 @@
+[
+  {
+    "id": "reuse_rain",
+    "description": "下雨时复用已核实的室内备选",
+    "message": "第2天下雨，改成室内，南京博物院要保留。",
+    "change": {
+      "type": "rain",
+      "affected_day": 2,
+      "indoor_only": true
+    },
+    "expect": {
+      "status": "completed"
+    },
+    "script": [
+      {
+        "action": "submit",
+        "poi_ids": [
+          "B001907TGR",
+          "B00190BS7S",
+          "B0019135C5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "closure_approve",
+    "description": "闭馆后补搜，批准替换必去景点",
+    "message": "第2天南京博物院临时闭馆，找个室内景点替换。",
+    "change": {
+      "type": "closure",
+      "affected_day": 2,
+      "target_poi": "B001907TGR",
+      "replacement_indoor_only": true
+    },
+    "follow_up": "approve",
+    "expect": {
+      "status": "awaiting_confirmation",
+      "final_status": "completed",
+      "removed_required": [
+        "B001907TGR"
+      ]
+    },
+    "script": [
+      {
+        "action": "search_nearby",
+        "keywords": "博物馆"
+      },
+      {
+        "action": "submit",
+        "poi_ids": [
+          "B0019135C5",
+          "B00190BMRC",
+          "B00190BS7S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "closure_reject",
+    "description": "拒绝替换必去景点，保留旧版本",
+    "message": "第2天南京博物院临时闭馆，给我一个室内替代方案。",
+    "change": {
+      "type": "closure",
+      "affected_day": 2,
+      "target_poi": "B001907TGR",
+      "replacement_indoor_only": true
+    },
+    "follow_up": "reject",
+    "expect": {
+      "status": "awaiting_confirmation",
+      "final_status": "cancelled",
+      "removed_required": [
+        "B001907TGR"
+      ]
+    },
+    "script": [
+      {
+        "action": "search_nearby",
+        "keywords": "博物馆"
+      },
+      {
+        "action": "submit",
+        "poi_ids": [
+          "B0019135C5",
+          "B00190BMRC",
+          "B00190BS7S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "combined_constraints",
+    "description": "室内、保留必去和提前返程同时生效",
+    "message": "第2天下雨，换成室内，保留南京博物院，13:30前回酒店。",
+    "change": {
+      "type": "rain",
+      "affected_day": 2,
+      "indoor_only": true,
+      "return_by": "13:30"
+    },
+    "expect": {
+      "status": "completed"
+    },
+    "script": [
+      {
+        "action": "submit",
+        "poi_ids": [
+          "B001907TGR",
+          "B00190BS7S",
+          "B0019135C5"
+        ]
+      },
+      {
+        "action": "submit",
+        "poi_ids": [
+          "B001907TGR",
+          "B0019135C5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing_return_time",
+    "description": "返程时间不明确时追问",
+    "message": "第2天下雨，想早点回酒店。",
+    "change": {
+      "type": "rain",
+      "affected_day": 2,
+      "unresolved_return": true
+    },
+    "expect": {
+      "status": "needs_clarification",
+      "issue": "missing_return_time",
+      "reason_any": [
+        "几点",
+        "具体时间"
+      ]
+    },
+    "script": []
+  },
+  {
+    "id": "search_timeout",
+    "description": "补搜超时且没有可用备选",
+    "message": "第2天南京博物院临时闭馆，找个室内替代。",
+    "change": {
+      "type": "closure",
+      "affected_day": 2,
+      "target_poi": "B001907TGR",
+      "replacement_indoor_only": true
+    },
+    "tool_case": "timeout",
+    "expect": {
+      "status": "upstream_unavailable",
+      "issue": "upstream_unavailable"
+    },
+    "script": [
+      {
+        "action": "search_nearby",
+        "keywords": "博物馆"
+      }
+    ]
+  },
+  {
+    "id": "infeasible_time",
+    "description": "返程时限容不下可行行程",
+    "message": "第2天下雨，只去室内，09:20前必须回酒店。",
+    "change": {
+      "type": "rain",
+      "affected_day": 2,
+      "indoor_only": true,
+      "return_by": "09:20"
+    },
+    "expect": {
+      "status": "no_feasible_plan",
+      "reason_any": [
+        "返程",
+        "时间",
+        "时限",
+        "09:20"
+      ]
+    },
+    "script": [
+      {
+        "action": "submit",
+        "poi_ids": [
+          "B001907TGR",
+          "B0019135C5"
+        ]
+      },
+      {
+        "action": "finish",
+        "message": "返程时间是 09:20，容不下必去景点的停留和通勤。"
+      }
+    ]
+  },
+  {
+    "id": "unverified_hours",
+    "description": "外部候选缺少核实过的开放时段",
+    "message": "第2天南京博物院临时闭馆，换一个室内场馆。",
+    "change": {
+      "type": "closure",
+      "affected_day": 2,
+      "target_poi": "B001907TGR",
+      "replacement_indoor_only": true
+    },
+    "tool_case": "unverified",
+    "expect": {
+      "status": "needs_clarification",
+      "reason_any": [
+        "开放",
+        "营业",
+        "时段"
+      ]
+    },
+    "script": [
+      {
+        "action": "search_nearby",
+        "keywords": "博物馆"
+      },
+      {
+        "action": "get_poi_details",
+        "poi_id": "eval_venue"
+      },
+      {
+        "action": "ask",
+        "message": "请确认东城体验馆当天的开放时段和是否在室内。"
+      }
+    ]
+  },
+  {
+    "id": "search_empty",
+    "description": "补搜无结果时保留行程",
+    "message": "第2天南京博物院闭馆了，请找个室内替代。",
+    "change": {
+      "type": "closure",
+      "affected_day": 2,
+      "target_poi": "B001907TGR",
+      "replacement_indoor_only": true
+    },
+    "tool_case": "empty",
+    "expect": {
+      "status": "no_feasible_plan",
+      "reason_any": [
+        "候选",
+        "替代",
+        "补充信息"
+      ]
+    },
+    "script": [
+      {
+        "action": "search_nearby",
+        "keywords": "博物馆"
+      },
+      {
+        "action": "finish",
+        "message": "附近搜索没有合规的替代候选。"
+      }
+    ]
+  }
+]

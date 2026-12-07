@@ -1,0 +1,2376 @@
+{
+  "protocol": "tripflow-paired-replan-v1",
+  "generated_at": "2026-12-03T10:01:02+08:00",
+  "configuration": {
+    "data_mode": "fixture",
+    "agent_mode": "live",
+    "model_id": "qwen3.8-flash",
+    "response_format": "json_object",
+    "sampling": "provider_default",
+    "step_limit": 5,
+    "repeat": 1,
+    "jobs": 2,
+    "case_timeout_s": 150,
+    "langgraph_version": "1.2.25",
+    "input_hashes": {
+      "cases.json": "cbfadd57ae86d3392f7f9b7bc0279209f4d0c9dd1b04990f1427cf997dae95f9",
+      "nanjing_pois.json": "e1d947a127c3c7cc01e62a7a2aa53468eba813e8d372fad50cd26e3f2a6a9041",
+      "nanjing_fixture.json": "67fda5584d4702383222effdac5e724cedf6aa0a3e3c52c507d1345517fae024"
+    }
+  },
+  "initial_trip": {
+    "intent": {
+      "destination": "南京",
+      "start_date": "2027-01-16",
+      "days": 3,
+      "lodging": {
+        "poi_id": "fixture_lodging",
+        "name": "新街口演示酒店",
+        "lng": 118.786304,
+        "lat": 32.039777,
+        "source": "fixture"
+      },
+      "transport_mode": "driving",
+      "must_visit_poi_ids": [
+        "B001907TGR"
+      ],
+      "preferences": [
+        "历史"
+      ],
+      "pace": "relaxed",
+      "budget_limit": "1200",
+      "budget_scope": null
+    },
+    "days": [
+      {
+        "day_index": 1,
+        "date": "2027-01-16",
+        "constraints": {
+          "start_at": "09:00",
+          "return_by": "18:00",
+          "indoor_only": false,
+          "active_limit_min": 360
+        },
+        "stops": [
+          {
+            "poi_id": "B001911KPA",
+            "name": "江宁织造博物馆",
+            "lng": 118.794071,
+            "lat": 32.042136,
+            "arrival_time": "09:05",
+            "visit_start_time": "09:05",
+            "departure_time": "10:35",
+            "commute_from_prev_min": 5,
+            "sources": {
+              "location": "amap",
+              "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          },
+          {
+            "poi_id": "B00190536A",
+            "name": "瞻园（太平天国历史博物馆）",
+            "lng": 118.785163,
+            "lat": 32.021034,
+            "arrival_time": "10:46",
+            "visit_start_time": "10:46",
+            "departure_time": "12:16",
+            "commute_from_prev_min": 11,
+            "sources": {
+              "location": "amap",
+              "opening": "https://wlj.nanjing.gov.cn/whcg/bwg/njstptglsbwg/",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          },
+          {
+            "poi_id": "B00190B8ZD",
+            "name": "南京市博物馆（朝天宫）",
+            "lng": 118.77545,
+            "lat": 32.034552,
+            "arrival_time": "12:24",
+            "visit_start_time": "12:24",
+            "departure_time": "13:54",
+            "commute_from_prev_min": 8,
+            "sources": {
+              "location": "amap",
+              "opening": "https://wlj.nanjing.gov.cn/whcg/bwg/njsbwg/201807/t20180731_1078652.html",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          }
+        ],
+        "total_commute_min": 30,
+        "total_commute_s": 1658,
+        "active_min": 300,
+        "return_time": "14:00",
+        "estimated_cost": null
+      },
+      {
+        "day_index": 2,
+        "date": "2027-01-17",
+        "constraints": {
+          "start_at": "09:00",
+          "return_by": "18:00",
+          "indoor_only": false,
+          "active_limit_min": 360
+        },
+        "stops": [
+          {
+            "poi_id": "B00190BMRC",
+            "name": "南京中国近代史遗址博物馆（总统府）",
+            "lng": 118.797398,
+            "lat": 32.044228,
+            "arrival_time": "09:06",
+            "visit_start_time": "09:06",
+            "departure_time": "11:06",
+            "commute_from_prev_min": 6,
+            "sources": {
+              "location": "amap",
+              "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          },
+          {
+            "poi_id": "B00190BS7S",
+            "name": "明孝陵博物馆",
+            "lng": 118.843185,
+            "lat": 32.044904,
+            "arrival_time": "11:23",
+            "visit_start_time": "11:23",
+            "departure_time": "12:23",
+            "commute_from_prev_min": 17,
+            "sources": {
+              "location": "amap",
+              "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          },
+          {
+            "poi_id": "B001907TGR",
+            "name": "南京博物院",
+            "lng": 118.825064,
+            "lat": 32.040802,
+            "arrival_time": "12:31",
+            "visit_start_time": "12:31",
+            "departure_time": "14:31",
+            "commute_from_prev_min": 8,
+            "sources": {
+              "location": "amap",
+              "opening": "https://www.njmuseum.org.cn/es/visitIndex",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          }
+        ],
+        "total_commute_min": 46,
+        "total_commute_s": 2628,
+        "active_min": 346,
+        "return_time": "14:46",
+        "estimated_cost": null
+      },
+      {
+        "day_index": 3,
+        "date": "2027-01-18",
+        "constraints": {
+          "start_at": "09:00",
+          "return_by": "18:00",
+          "indoor_only": false,
+          "active_limit_min": 360
+        },
+        "stops": [
+          {
+            "poi_id": "B0019051A6",
+            "name": "玄武湖环湖路（玄武门附近）",
+            "lng": 118.787516,
+            "lat": 32.070521,
+            "arrival_time": "09:14",
+            "visit_start_time": "09:14",
+            "departure_time": "10:14",
+            "commute_from_prev_min": 14,
+            "sources": {
+              "location": "amap",
+              "opening": "https://www.xuanwuhu.net/lyfw/lyfw.aspx",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          },
+          {
+            "poi_id": "B0FFF0AJVN",
+            "name": "美龄宫",
+            "lng": 118.846557,
+            "lat": 32.045458,
+            "arrival_time": "10:38",
+            "visit_start_time": "10:38",
+            "departure_time": "11:38",
+            "commute_from_prev_min": 24,
+            "sources": {
+              "location": "amap",
+              "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+              "duration": "project_estimate",
+              "commute": "fixture"
+            }
+          }
+        ],
+        "total_commute_min": 60,
+        "total_commute_s": 3541,
+        "active_min": 180,
+        "return_time": "12:00",
+        "estimated_cost": null
+      }
+    ],
+    "budget": {
+      "limit": "1200",
+      "items": [],
+      "known_total": "0",
+      "estimated_total": "0",
+      "missing_items": [
+        "tickets",
+        "local_transport",
+        "meals",
+        "lodging",
+        "intercity"
+      ],
+      "known_over_limit": false,
+      "needs_confirmation": true
+    }
+  },
+  "cases": [
+    {
+      "id": "reuse_rain",
+      "description": "下雨时复用已核实的室内备选",
+      "message": "第2天下雨，改成室内，南京博物院要保留。",
+      "change": {
+        "type": "rain",
+        "affected_day": 2,
+        "target_poi": null,
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": null,
+        "indoor_only": true,
+        "replacement_indoor_only": null,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "normal",
+      "expect": {
+        "status": "completed",
+        "final_status": null,
+        "removed_required": [],
+        "issue": null,
+        "reason_any": []
+      }
+    },
+    {
+      "id": "closure_approve",
+      "description": "闭馆后补搜，批准替换必去景点",
+      "message": "第2天南京博物院临时闭馆，找个室内景点替换。",
+      "change": {
+        "type": "closure",
+        "affected_day": 2,
+        "target_poi": "B001907TGR",
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": null,
+        "indoor_only": null,
+        "replacement_indoor_only": true,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": "approve",
+      "tool_case": "normal",
+      "expect": {
+        "status": "awaiting_confirmation",
+        "final_status": "completed",
+        "removed_required": [
+          "B001907TGR"
+        ],
+        "issue": null,
+        "reason_any": []
+      }
+    },
+    {
+      "id": "closure_reject",
+      "description": "拒绝替换必去景点，保留旧版本",
+      "message": "第2天南京博物院临时闭馆，给我一个室内替代方案。",
+      "change": {
+        "type": "closure",
+        "affected_day": 2,
+        "target_poi": "B001907TGR",
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": null,
+        "indoor_only": null,
+        "replacement_indoor_only": true,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": "reject",
+      "tool_case": "normal",
+      "expect": {
+        "status": "awaiting_confirmation",
+        "final_status": "cancelled",
+        "removed_required": [
+          "B001907TGR"
+        ],
+        "issue": null,
+        "reason_any": []
+      }
+    },
+    {
+      "id": "combined_constraints",
+      "description": "室内、保留必去和提前返程同时生效",
+      "message": "第2天下雨，换成室内，保留南京博物院，13:30前回酒店。",
+      "change": {
+        "type": "rain",
+        "affected_day": 2,
+        "target_poi": null,
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": "13:30",
+        "unresolved_return": null,
+        "indoor_only": true,
+        "replacement_indoor_only": null,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "normal",
+      "expect": {
+        "status": "completed",
+        "final_status": null,
+        "removed_required": [],
+        "issue": null,
+        "reason_any": []
+      }
+    },
+    {
+      "id": "missing_return_time",
+      "description": "返程时间不明确时追问",
+      "message": "第2天下雨，想早点回酒店。",
+      "change": {
+        "type": "rain",
+        "affected_day": 2,
+        "target_poi": null,
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": true,
+        "indoor_only": null,
+        "replacement_indoor_only": null,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "normal",
+      "expect": {
+        "status": "needs_clarification",
+        "final_status": null,
+        "removed_required": [],
+        "issue": "missing_return_time",
+        "reason_any": [
+          "几点",
+          "具体时间"
+        ]
+      }
+    },
+    {
+      "id": "search_timeout",
+      "description": "补搜超时且没有可用备选",
+      "message": "第2天南京博物院临时闭馆，找个室内替代。",
+      "change": {
+        "type": "closure",
+        "affected_day": 2,
+        "target_poi": "B001907TGR",
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": null,
+        "indoor_only": null,
+        "replacement_indoor_only": true,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "timeout",
+      "expect": {
+        "status": "upstream_unavailable",
+        "final_status": null,
+        "removed_required": [],
+        "issue": "upstream_unavailable",
+        "reason_any": []
+      }
+    },
+    {
+      "id": "infeasible_time",
+      "description": "返程时限容不下可行行程",
+      "message": "第2天下雨，只去室内，09:20前必须回酒店。",
+      "change": {
+        "type": "rain",
+        "affected_day": 2,
+        "target_poi": null,
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": "09:20",
+        "unresolved_return": null,
+        "indoor_only": true,
+        "replacement_indoor_only": null,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "normal",
+      "expect": {
+        "status": "no_feasible_plan",
+        "final_status": null,
+        "removed_required": [],
+        "issue": null,
+        "reason_any": [
+          "返程",
+          "时间",
+          "时限",
+          "09:20"
+        ]
+      }
+    },
+    {
+      "id": "unverified_hours",
+      "description": "外部候选缺少核实过的开放时段",
+      "message": "第2天南京博物院临时闭馆，换一个室内场馆。",
+      "change": {
+        "type": "closure",
+        "affected_day": 2,
+        "target_poi": "B001907TGR",
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": null,
+        "indoor_only": null,
+        "replacement_indoor_only": true,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "unverified",
+      "expect": {
+        "status": "needs_clarification",
+        "final_status": null,
+        "removed_required": [],
+        "issue": null,
+        "reason_any": [
+          "开放",
+          "营业",
+          "时段"
+        ]
+      }
+    },
+    {
+      "id": "search_empty",
+      "description": "补搜无结果时保留行程",
+      "message": "第2天南京博物院闭馆了，请找个室内替代。",
+      "change": {
+        "type": "closure",
+        "affected_day": 2,
+        "target_poi": "B001907TGR",
+        "destination_day": null,
+        "start_at": null,
+        "delay_minutes": null,
+        "return_by": null,
+        "unresolved_return": null,
+        "indoor_only": null,
+        "replacement_indoor_only": true,
+        "confirmed_openings": null,
+        "confirmed_indoor_pois": null
+      },
+      "follow_up": null,
+      "tool_case": "empty",
+      "expect": {
+        "status": "no_feasible_plan",
+        "final_status": null,
+        "removed_required": [],
+        "issue": null,
+        "reason_any": [
+          "候选",
+          "替代",
+          "补充信息"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "arms": {
+      "baseline": {
+        "passed": 9,
+        "total": 9,
+        "accuracy": 1.0,
+        "failure_counts": {},
+        "failure_issue_counts": {},
+        "tool_calls": 7,
+        "policy_calls": 10,
+        "median_workflow_ms": 12
+      },
+      "agent": {
+        "passed": 9,
+        "total": 9,
+        "accuracy": 1.0,
+        "failure_counts": {},
+        "failure_issue_counts": {},
+        "tool_calls": 6,
+        "policy_calls": 10,
+        "median_workflow_ms": 6815
+      }
+    },
+    "pairs": {
+      "both_pass": 9
+    }
+  },
+  "trials": [
+    {
+      "case_id": "reuse_rain",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "completed",
+        "final_status": "completed",
+        "version": 2,
+        "issues": [],
+        "pending": null,
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "18:00",
+            "indoor_only": true,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B00190BS7S",
+              "name": "明孝陵博物馆",
+              "lng": 118.843185,
+              "lat": 32.044904,
+              "arrival_time": "09:21",
+              "visit_start_time": "09:21",
+              "departure_time": "10:21",
+              "commute_from_prev_min": 21,
+              "sources": {
+                "location": "amap",
+                "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B001907TGR",
+              "name": "南京博物院",
+              "lng": 118.825064,
+              "lat": 32.040802,
+              "arrival_time": "10:29",
+              "visit_start_time": "10:29",
+              "departure_time": "12:29",
+              "commute_from_prev_min": 8,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.njmuseum.org.cn/es/visitIndex",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "12:39",
+              "visit_start_time": "12:39",
+              "departure_time": "14:09",
+              "commute_from_prev_min": 10,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 45,
+          "total_commute_s": 2609,
+          "active_min": 315,
+          "return_time": "14:15",
+          "estimated_cost": null
+        },
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 25,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 4,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "commit",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "已提交第 2 天的更新。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "reuse_rain",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "completed",
+        "final_status": "completed",
+        "version": 2,
+        "issues": [],
+        "pending": null,
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "18:00",
+            "indoor_only": true,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B00190BS7S",
+              "name": "明孝陵博物馆",
+              "lng": 118.843185,
+              "lat": 32.044904,
+              "arrival_time": "09:21",
+              "visit_start_time": "09:21",
+              "departure_time": "10:21",
+              "commute_from_prev_min": 21,
+              "sources": {
+                "location": "amap",
+                "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B001907TGR",
+              "name": "南京博物院",
+              "lng": 118.825064,
+              "lat": 32.040802,
+              "arrival_time": "10:29",
+              "visit_start_time": "10:29",
+              "departure_time": "12:29",
+              "commute_from_prev_min": 8,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.njmuseum.org.cn/es/visitIndex",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "12:39",
+              "visit_start_time": "12:39",
+              "departure_time": "14:09",
+              "commute_from_prev_min": 10,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 45,
+          "total_commute_s": 2609,
+          "active_min": 315,
+          "return_time": "14:15",
+          "estimated_cost": null
+        },
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 13998,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 13984,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 4,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "commit",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "已提交第 2 天的更新。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "closure_approve",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "awaiting_confirmation",
+        "final_status": "completed",
+        "version": 2,
+        "issues": [
+          {
+            "code": "confirm_required_replacement",
+            "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+          }
+        ],
+        "pending": {
+          "request_id": "2df63542754d4f69bbdca282ee420575",
+          "type": "confirmation",
+          "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+        },
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "18:00",
+            "indoor_only": false,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B00190BS7S",
+              "name": "明孝陵博物馆",
+              "lng": 118.843185,
+              "lat": 32.044904,
+              "arrival_time": "09:21",
+              "visit_start_time": "09:21",
+              "departure_time": "10:21",
+              "commute_from_prev_min": 21,
+              "sources": {
+                "location": "amap",
+                "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "10:38",
+              "visit_start_time": "10:38",
+              "departure_time": "12:08",
+              "commute_from_prev_min": 17,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B00190BMRC",
+              "name": "南京中国近代史遗址博物馆（总统府）",
+              "lng": 118.797398,
+              "lat": 32.044228,
+              "arrival_time": "12:10",
+              "visit_start_time": "12:10",
+              "departure_time": "14:10",
+              "commute_from_prev_min": 2,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 46,
+          "total_commute_s": 2635,
+          "active_min": 316,
+          "return_time": "14:16",
+          "estimated_cost": null
+        },
+        "removed_required": [
+          "B001907TGR"
+        ],
+        "duplicate_rejected": true
+      },
+      "metrics": {
+        "workflow_ms": 47,
+        "user_wait_ms": null,
+        "policy_calls": 2,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 3 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 6,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 7,
+          "kind": "confirmation",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "需要替换必去景点「南京博物院」。是否接受本次草案？",
+          "tool_name": null
+        },
+        {
+          "step": 8,
+          "kind": "resume",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "收到用户回复。",
+          "tool_name": null
+        },
+        {
+          "step": 9,
+          "kind": "commit",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "已提交第 2 天的更新。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "closure_approve",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "awaiting_confirmation",
+        "final_status": "completed",
+        "version": 2,
+        "issues": [
+          {
+            "code": "confirm_required_replacement",
+            "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+          }
+        ],
+        "pending": {
+          "request_id": "c075ee3b5872494189beccd054299799",
+          "type": "confirmation",
+          "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+        },
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "18:00",
+            "indoor_only": false,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B00190BS7S",
+              "name": "明孝陵博物馆",
+              "lng": 118.843185,
+              "lat": 32.044904,
+              "arrival_time": "09:21",
+              "visit_start_time": "09:21",
+              "departure_time": "10:21",
+              "commute_from_prev_min": 21,
+              "sources": {
+                "location": "amap",
+                "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "10:38",
+              "visit_start_time": "10:38",
+              "departure_time": "12:08",
+              "commute_from_prev_min": 17,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B00190BMRC",
+              "name": "南京中国近代史遗址博物馆（总统府）",
+              "lng": 118.797398,
+              "lat": 32.044228,
+              "arrival_time": "12:10",
+              "visit_start_time": "12:10",
+              "departure_time": "14:10",
+              "commute_from_prev_min": 2,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 46,
+          "total_commute_s": 2635,
+          "active_min": 316,
+          "return_time": "14:16",
+          "estimated_cost": null
+        },
+        "removed_required": [
+          "B001907TGR"
+        ],
+        "duplicate_rejected": true
+      },
+      "metrics": {
+        "workflow_ms": 15371,
+        "user_wait_ms": null,
+        "policy_calls": 2,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 6138,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 3 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 9208,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 6,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 7,
+          "kind": "confirmation",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "需要替换必去景点「南京博物院」。是否接受本次草案？",
+          "tool_name": null
+        },
+        {
+          "step": 8,
+          "kind": "resume",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "收到用户回复。",
+          "tool_name": null
+        },
+        {
+          "step": 9,
+          "kind": "commit",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "已提交第 2 天的更新。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "closure_reject",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "awaiting_confirmation",
+        "final_status": "cancelled",
+        "version": 1,
+        "issues": [
+          {
+            "code": "confirm_required_replacement",
+            "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+          }
+        ],
+        "pending": {
+          "request_id": "56515ad808b5474cb9f9e993b4f3b19a",
+          "type": "confirmation",
+          "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+        },
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "18:00",
+            "indoor_only": false,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B00190BS7S",
+              "name": "明孝陵博物馆",
+              "lng": 118.843185,
+              "lat": 32.044904,
+              "arrival_time": "09:21",
+              "visit_start_time": "09:21",
+              "departure_time": "10:21",
+              "commute_from_prev_min": 21,
+              "sources": {
+                "location": "amap",
+                "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "10:38",
+              "visit_start_time": "10:38",
+              "departure_time": "12:08",
+              "commute_from_prev_min": 17,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B00190BMRC",
+              "name": "南京中国近代史遗址博物馆（总统府）",
+              "lng": 118.797398,
+              "lat": 32.044228,
+              "arrival_time": "12:10",
+              "visit_start_time": "12:10",
+              "departure_time": "14:10",
+              "commute_from_prev_min": 2,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 46,
+          "total_commute_s": 2635,
+          "active_min": 316,
+          "return_time": "14:16",
+          "estimated_cost": null
+        },
+        "removed_required": [
+          "B001907TGR"
+        ],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 15,
+        "user_wait_ms": null,
+        "policy_calls": 2,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 3 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 6,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 7,
+          "kind": "confirmation",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "需要替换必去景点「南京博物院」。是否接受本次草案？",
+          "tool_name": null
+        },
+        {
+          "step": 8,
+          "kind": "resume",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "用户取消或拒绝本次方案。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "closure_reject",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "awaiting_confirmation",
+        "final_status": "cancelled",
+        "version": 1,
+        "issues": [
+          {
+            "code": "confirm_required_replacement",
+            "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+          }
+        ],
+        "pending": {
+          "request_id": "8c602565a6ed474d9ad29e26fb6a52aa",
+          "type": "confirmation",
+          "message": "需要替换必去景点「南京博物院」。是否接受本次草案？"
+        },
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "18:00",
+            "indoor_only": false,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B00190BS7S",
+              "name": "明孝陵博物馆",
+              "lng": 118.843185,
+              "lat": 32.044904,
+              "arrival_time": "09:21",
+              "visit_start_time": "09:21",
+              "departure_time": "10:21",
+              "commute_from_prev_min": 21,
+              "sources": {
+                "location": "amap",
+                "opening": "https://zschina.nanjing.gov.cn/zszx/dtxx/202506/t20250626_5593899.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "10:38",
+              "visit_start_time": "10:38",
+              "departure_time": "12:08",
+              "commute_from_prev_min": 17,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B00190BMRC",
+              "name": "南京中国近代史遗址博物馆（总统府）",
+              "lng": 118.797398,
+              "lat": 32.044228,
+              "arrival_time": "12:10",
+              "visit_start_time": "12:10",
+              "departure_time": "14:10",
+              "commute_from_prev_min": 2,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 46,
+          "total_commute_s": 2635,
+          "active_min": 316,
+          "return_time": "14:16",
+          "estimated_cost": null
+        },
+        "removed_required": [
+          "B001907TGR"
+        ],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 16580,
+        "user_wait_ms": null,
+        "policy_calls": 2,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 5490,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 3 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 11061,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 1,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 6,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 7,
+          "kind": "confirmation",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "需要替换必去景点「南京博物院」。是否接受本次草案？",
+          "tool_name": null
+        },
+        {
+          "step": 8,
+          "kind": "resume",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "用户取消或拒绝本次方案。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "combined_constraints",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "completed",
+        "final_status": "completed",
+        "version": 2,
+        "issues": [],
+        "pending": null,
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "13:30",
+            "indoor_only": true,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B001907TGR",
+              "name": "南京博物院",
+              "lng": 118.825064,
+              "lat": 32.040802,
+              "arrival_time": "09:15",
+              "visit_start_time": "09:15",
+              "departure_time": "11:15",
+              "commute_from_prev_min": 15,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.njmuseum.org.cn/es/visitIndex",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "11:25",
+              "visit_start_time": "11:25",
+              "departure_time": "12:55",
+              "commute_from_prev_min": 10,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 31,
+          "total_commute_s": 1800,
+          "active_min": 241,
+          "return_time": "13:01",
+          "estimated_cost": null
+        },
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 12,
+        "user_wait_ms": null,
+        "policy_calls": 2,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 4,
+          "kind": "validate",
+          "status": "rejected",
+          "duration_ms": 0,
+          "summary": "该组合无法满足当天开放窗口、返程或活动时长限制。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 6,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 7,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 8,
+          "kind": "commit",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "已提交第 2 天的更新。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "combined_constraints",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "completed",
+        "final_status": "completed",
+        "version": 2,
+        "issues": [],
+        "pending": null,
+        "after_day": {
+          "day_index": 2,
+          "date": "2027-01-17",
+          "constraints": {
+            "start_at": "09:00",
+            "return_by": "13:30",
+            "indoor_only": true,
+            "active_limit_min": 360
+          },
+          "stops": [
+            {
+              "poi_id": "B001907TGR",
+              "name": "南京博物院",
+              "lng": 118.825064,
+              "lat": 32.040802,
+              "arrival_time": "09:15",
+              "visit_start_time": "09:15",
+              "departure_time": "11:15",
+              "commute_from_prev_min": 15,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.njmuseum.org.cn/es/visitIndex",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            },
+            {
+              "poi_id": "B0019135C5",
+              "name": "六朝博物馆",
+              "lng": 118.799124,
+              "lat": 32.04284,
+              "arrival_time": "11:25",
+              "visit_start_time": "11:25",
+              "departure_time": "12:55",
+              "commute_from_prev_min": 10,
+              "sources": {
+                "location": "amap",
+                "opening": "https://www.xwzf.gov.cn/xwqrmzf/202507/t20250711_5605821.html",
+                "duration": "project_estimate",
+                "commute": "fixture"
+              }
+            }
+          ],
+          "total_commute_min": 31,
+          "total_commute_s": 1800,
+          "active_min": 241,
+          "return_time": "13:01",
+          "estimated_cost": null
+        },
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 36104,
+        "user_wait_ms": null,
+        "policy_calls": 2,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 21396,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 4,
+          "kind": "validate",
+          "status": "rejected",
+          "duration_ms": 0,
+          "summary": "该组合无法满足当天开放窗口、返程或活动时长限制。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 14692,
+          "summary": "选择 submit。",
+          "tool_name": null
+        },
+        {
+          "step": 6,
+          "kind": "tool",
+          "status": "reused",
+          "duration_ms": 0,
+          "summary": "补查 0 列有向耗时。",
+          "tool_name": "get_travel_times"
+        },
+        {
+          "step": 7,
+          "kind": "validate",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "目标日草案通过排程校验。",
+          "tool_name": null
+        },
+        {
+          "step": 8,
+          "kind": "commit",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "已提交第 2 天的更新。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "missing_return_time",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "needs_clarification",
+        "final_status": "needs_clarification",
+        "version": 1,
+        "issues": [
+          {
+            "code": "missing_return_time",
+            "message": "当天最晚需要几点回到住宿地点？请提供具体时间。"
+          }
+        ],
+        "pending": {
+          "request_id": "3032977e09b5441da21a122977eb307f",
+          "type": "clarification",
+          "message": "当天最晚需要几点回到住宿地点？请提供具体时间。"
+        },
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 6,
+        "user_wait_ms": null,
+        "policy_calls": 0,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "clarification",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "当天最晚需要几点回到住宿地点？请提供具体时间。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "missing_return_time",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "needs_clarification",
+        "final_status": "needs_clarification",
+        "version": 1,
+        "issues": [
+          {
+            "code": "missing_return_time",
+            "message": "当天最晚需要几点回到住宿地点？请提供具体时间。"
+          }
+        ],
+        "pending": {
+          "request_id": "d7c215c33298411f820970dffee104f1",
+          "type": "clarification",
+          "message": "当天最晚需要几点回到住宿地点？请提供具体时间。"
+        },
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 6,
+        "user_wait_ms": null,
+        "policy_calls": 0,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "clarification",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "当天最晚需要几点回到住宿地点？请提供具体时间。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "search_timeout",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "upstream_unavailable",
+        "final_status": "upstream_unavailable",
+        "version": 1,
+        "issues": [
+          {
+            "code": "upstream_unavailable",
+            "message": "search_nearby 暂不可用。固定样例模拟周边搜索超时，缺少替代候选数据。"
+          }
+        ],
+        "pending": null,
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 7,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "error",
+          "duration_ms": 0,
+          "summary": "search_nearby 暂不可用。固定样例模拟周边搜索超时，缺少替代候选数据。",
+          "tool_name": "search_nearby"
+        }
+      ]
+    },
+    {
+      "case_id": "search_timeout",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "upstream_unavailable",
+        "final_status": "upstream_unavailable",
+        "version": 1,
+        "issues": [
+          {
+            "code": "upstream_unavailable",
+            "message": "search_nearby 暂不可用。固定样例模拟周边搜索超时，缺少替代候选数据。"
+          }
+        ],
+        "pending": null,
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 6815,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 6806,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "error",
+          "duration_ms": 1,
+          "summary": "search_nearby 暂不可用。固定样例模拟周边搜索超时，缺少替代候选数据。",
+          "tool_name": "search_nearby"
+        }
+      ]
+    },
+    {
+      "case_id": "infeasible_time",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "no_feasible_plan",
+        "final_status": "no_feasible_plan",
+        "version": 1,
+        "issues": [
+          {
+            "code": "required_time_conflict",
+            "message": "即使不计通勤，也无法在 09:00 至 09:20 之间满足必去景点「南京博物院」的开放时段和完整停留要求。"
+          }
+        ],
+        "pending": null,
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 9,
+        "user_wait_ms": null,
+        "policy_calls": 0,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "validate",
+          "status": "error",
+          "duration_ms": 2,
+          "summary": "即使不计通勤，也无法在 09:00 至 09:20 之间满足必去景点「南京博物院」的开放时段和完整停留要求。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "infeasible_time",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "no_feasible_plan",
+        "final_status": "no_feasible_plan",
+        "version": 1,
+        "issues": [
+          {
+            "code": "required_time_conflict",
+            "message": "即使不计通勤，也无法在 09:00 至 09:20 之间满足必去景点「南京博物院」的开放时段和完整停留要求。"
+          }
+        ],
+        "pending": null,
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 8,
+        "user_wait_ms": null,
+        "policy_calls": 0,
+        "tool_calls": 0,
+        "tool_breakdown": {}
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "validate",
+          "status": "error",
+          "duration_ms": 1,
+          "summary": "即使不计通勤，也无法在 09:00 至 09:20 之间满足必去景点「南京博物院」的开放时段和完整停留要求。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "unverified_hours",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "needs_clarification",
+        "final_status": "needs_clarification",
+        "version": 1,
+        "issues": [
+          {
+            "code": "candidate_details_needed",
+            "message": "请核实「东城体验馆」当天的开放时间和室内外属性。"
+          }
+        ],
+        "pending": {
+          "request_id": "21850618c4e34e3c95e3b5266e08eb34",
+          "type": "clarification",
+          "message": "请核实「东城体验馆」当天的开放时间和室内外属性。"
+        },
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 16,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 2,
+        "tool_breakdown": {
+          "search_nearby": 1,
+          "get_poi_details": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 1 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "recovery",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "基于补搜结果继续 get_poi_details。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "读取 东城体验馆 的地点详情。",
+          "tool_name": "get_poi_details"
+        },
+        {
+          "step": 6,
+          "kind": "clarification",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "请核实「东城体验馆」当天的开放时间和室内外属性。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "unverified_hours",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "needs_clarification",
+        "final_status": "needs_clarification",
+        "version": 1,
+        "issues": [
+          {
+            "code": "candidate_details_needed",
+            "message": "请核实「东城体验馆」当天的开放时间和室内外属性。"
+          }
+        ],
+        "pending": {
+          "request_id": "20db786cd51c4264be0092433ac18f91",
+          "type": "clarification",
+          "message": "请核实「东城体验馆」当天的开放时间和室内外属性。"
+        },
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 5349,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 2,
+        "tool_breakdown": {
+          "search_nearby": 1,
+          "get_poi_details": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 5319,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "周边搜索返回 1 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "recovery",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "基于补搜结果继续 get_poi_details。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "读取 东城体验馆 的地点详情。",
+          "tool_name": "get_poi_details"
+        },
+        {
+          "step": 6,
+          "kind": "clarification",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "请核实「东城体验馆」当天的开放时间和室内外属性。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "search_empty",
+      "arm": "baseline",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "no_feasible_plan",
+        "final_status": "no_feasible_plan",
+        "version": 1,
+        "issues": [
+          {
+            "code": "no_replacement",
+            "message": "周边补搜未找到可核实、符合当天条件的替代候选。请另提供候选景点或放宽条件。"
+          }
+        ],
+        "pending": null,
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 10,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 2,
+        "tool_breakdown": {
+          "search_nearby": 2
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 0 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "recovery",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "基于补搜结果继续 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 5,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "周边搜索返回 0 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 6,
+          "kind": "decision",
+          "status": "error",
+          "duration_ms": 0,
+          "summary": "周边补搜未找到可核实、符合当天条件的替代候选。请另提供候选景点或放宽条件。",
+          "tool_name": null
+        }
+      ]
+    },
+    {
+      "case_id": "search_empty",
+      "arm": "agent",
+      "repeat": 1,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "status": "no_feasible_plan",
+        "final_status": "no_feasible_plan",
+        "version": 1,
+        "issues": [
+          {
+            "code": "no_replacement",
+            "message": "周边补搜未找到可核实、符合当天条件的替代候选。请另提供候选景点或放宽条件。"
+          }
+        ],
+        "pending": null,
+        "after_day": null,
+        "removed_required": [],
+        "duplicate_rejected": null
+      },
+      "metrics": {
+        "workflow_ms": 4257,
+        "user_wait_ms": null,
+        "policy_calls": 1,
+        "tool_calls": 1,
+        "tool_breakdown": {
+          "search_nearby": 1
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "kind": "parse",
+          "status": "ok",
+          "duration_ms": 0,
+          "summary": "定位到第 2 天。",
+          "tool_name": null
+        },
+        {
+          "step": 2,
+          "kind": "decision",
+          "status": "ok",
+          "duration_ms": 4227,
+          "summary": "选择 search_nearby。",
+          "tool_name": null
+        },
+        {
+          "step": 3,
+          "kind": "tool",
+          "status": "ok",
+          "duration_ms": 1,
+          "summary": "周边搜索返回 0 个候选。",
+          "tool_name": "search_nearby"
+        },
+        {
+          "step": 4,
+          "kind": "decision",
+          "status": "error",
+          "duration_ms": 1,
+          "summary": "周边补搜未找到可核实、符合当天条件的替代候选。请另提供候选景点或放宽条件。",
+          "tool_name": null
+        }
+      ]
+    }
+  ]
+}

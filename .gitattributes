@@ -1,0 +1,2 @@
+* text=auto eol=lf
+frontend/copilot/dist/assets/copilot.js -text -diff

@@ -1,0 +1,76 @@
+{
+  "source": "fixture",
+  "description": "用于回归测试。营业覆盖规则和通勤值为合成数据。",
+  "start_date": "2027-01-16",
+  "days": 3,
+  "transport_mode": "driving",
+  "lodging": {
+    "poi_id": "fixture_lodging",
+    "name": "新街口演示酒店",
+    "address": "新街口演示住宿锚点",
+    "coordinate": {
+      "lng": 118.786304,
+      "lat": 32.039777
+    },
+    "aliases": [
+      "演示酒店"
+    ]
+  },
+  "candidate_ids": [
+    "B001907TGR",
+    "B0019135C5",
+    "B001911KPA",
+    "B00190BMRC",
+    "B00190B8ZD",
+    "B0019067DD",
+    "B00190536A",
+    "B0019051A6",
+    "B0FFHVEECG",
+    "B0FFF0AJVN",
+    "B00190BS7S"
+  ],
+  "must_visit_poi_id": "B001907TGR",
+  "expected_must_visit_day": 2,
+  "opening_overrides": {
+    "2027-01-16": {
+      "B001907TGR": "closed"
+    },
+    "2027-01-18": {
+      "B001907TGR": "closed"
+    }
+  },
+  "closure_example": {
+    "type": "closure",
+    "affected_day": 2,
+    "target_poi_id": "B001907TGR"
+  },
+  "nearby": {
+    "B001907TGR": [
+      "B001911KPA",
+      "B0019135C5",
+      "B00190BS7S"
+    ],
+    "B0FFHVEECG": [
+      "B0FFF0AJVN",
+      "B00190BS7S"
+    ],
+    "B0019051A6": [
+      "B0019135C5",
+      "B001911KPA"
+    ]
+  },
+  "driving_edges": {
+    "fixture_lodging": {"fixture_lodging":{"distance_m":0,"duration_s":0},"B001907TGR":{"distance_m":4798,"duration_s":859},"B0019135C5":{"distance_m":1748,"duration_s":370},"B001911KPA":{"distance_m":1164,"duration_s":241},"B00190BMRC":{"distance_m":1579,"duration_s":330},"B00190B8ZD":{"distance_m":1633,"duration_s":358},"B0019067DD":{"distance_m":2213,"duration_s":423},"B00190536A":{"distance_m":2754,"duration_s":532},"B0019051A6":{"distance_m":4490,"duration_s":791},"B0FFHVEECG":{"distance_m":8602,"duration_s":1495},"B0FFF0AJVN":{"distance_m":7500,"duration_s":1330},"B00190BS7S":{"distance_m":7015,"duration_s":1219}},
+    "B001907TGR": {"fixture_lodging":{"distance_m":4842,"duration_s":860},"B001907TGR":{"distance_m":0,"duration_s":0},"B0019135C5":{"distance_m":3261,"duration_s":585},"B001911KPA":{"distance_m":3892,"duration_s":709},"B00190BMRC":{"distance_m":3549,"duration_s":671},"B00190B8ZD":{"distance_m":6162,"duration_s":1075},"B0019067DD":{"distance_m":5786,"duration_s":1032},"B00190536A":{"distance_m":5741,"duration_s":1043},"B0019051A6":{"distance_m":6290,"duration_s":1104},"B0FFHVEECG":{"distance_m":4130,"duration_s":763},"B0FFF0AJVN":{"distance_m":2825,"duration_s":514},"B00190BS7S":{"distance_m":2439,"duration_s":469}},
+    "B0019135C5": {"fixture_lodging":{"distance_m":1736,"duration_s":356},"B001907TGR":{"distance_m":3305,"duration_s":636},"B0019135C5":{"distance_m":0,"duration_s":0},"B001911KPA":{"distance_m":732,"duration_s":195},"B00190BMRC":{"distance_m":429,"duration_s":114},"B00190B8ZD":{"distance_m":3267,"duration_s":606},"B0019067DD":{"distance_m":3307,"duration_s":632},"B00190536A":{"distance_m":3662,"duration_s":660},"B0019051A6":{"distance_m":4340,"duration_s":792},"B0FFHVEECG":{"distance_m":6938,"duration_s":1244},"B0FFF0AJVN":{"distance_m":5863,"duration_s":1034},"B00190BS7S":{"distance_m":5480,"duration_s":989}},
+    "B001911KPA": {"fixture_lodging":{"distance_m":1096,"duration_s":262},"B001907TGR":{"distance_m":3880,"duration_s":695},"B0019135C5":{"distance_m":776,"duration_s":197},"B001911KPA":{"distance_m":0,"duration_s":0},"B00190BMRC":{"distance_m":615,"duration_s":158},"B00190B8ZD":{"distance_m":2641,"duration_s":515},"B0019067DD":{"distance_m":2932,"duration_s":532},"B00190536A":{"distance_m":3293,"duration_s":611},"B0019051A6":{"distance_m":4248,"duration_s":789},"B0FFHVEECG":{"distance_m":7628,"duration_s":1322},"B0FFF0AJVN":{"distance_m":6453,"duration_s":1145},"B00190BS7S":{"distance_m":6069,"duration_s":1100}},
+    "B00190BMRC": {"fixture_lodging":{"distance_m":1655,"duration_s":318},"B001907TGR":{"distance_m":3481,"duration_s":642},"B0019135C5":{"distance_m":417,"duration_s":150},"B001911KPA":{"distance_m":659,"duration_s":159},"B00190BMRC":{"distance_m":0,"duration_s":0},"B00190B8ZD":{"distance_m":3107,"duration_s":605},"B0019067DD":{"distance_m":3378,"duration_s":619},"B00190536A":{"distance_m":3792,"duration_s":707},"B0019051A6":{"distance_m":4032,"duration_s":716},"B0FFHVEECG":{"distance_m":7143,"duration_s":1254},"B0FFF0AJVN":{"distance_m":6108,"duration_s":1100},"B00190BS7S":{"distance_m":5628,"duration_s":989}},
+    "B00190B8ZD": {"fixture_lodging":{"distance_m":1653,"duration_s":331},"B001907TGR":{"distance_m":6238,"duration_s":1114},"B0019135C5":{"distance_m":3199,"duration_s":577},"B001911KPA":{"distance_m":2629,"duration_s":501},"B00190BMRC":{"distance_m":3151,"duration_s":607},"B00190B8ZD":{"distance_m":0,"duration_s":0},"B0019067DD":{"distance_m":1570,"duration_s":331},"B00190536A":{"distance_m":2402,"duration_s":489},"B0019051A6":{"distance_m":5500,"duration_s":974},"B0FFHVEECG":{"distance_m":10030,"duration_s":1748},"B0FFF0AJVN":{"distance_m":8871,"duration_s":1524},"B00190BS7S":{"distance_m":8485,"duration_s":1479}},
+    "B0019067DD": {"fixture_lodging":{"distance_m":2177,"duration_s":431},"B001907TGR":{"distance_m":5806,"duration_s":1055},"B0019135C5":{"distance_m":3383,"duration_s":620},"B001911KPA":{"distance_m":2864,"duration_s":553},"B00190BMRC":{"distance_m":3366,"duration_s":605},"B00190B8ZD":{"distance_m":1614,"duration_s":332},"B0019067DD":{"distance_m":0,"duration_s":0},"B00190536A":{"distance_m":924,"duration_s":205},"B0019051A6":{"distance_m":6547,"duration_s":1162},"B0FFHVEECG":{"distance_m":9836,"duration_s":1729},"B0FFF0AJVN":{"distance_m":8432,"duration_s":1464},"B00190BS7S":{"distance_m":8050,"duration_s":1419}},
+    "B00190536A": {"fixture_lodging":{"distance_m":2762,"duration_s":542},"B001907TGR":{"distance_m":5705,"duration_s":1001},"B0019135C5":{"distance_m":3682,"duration_s":683},"B001911KPA":{"distance_m":3369,"duration_s":650},"B00190BMRC":{"distance_m":3724,"duration_s":678},"B00190B8ZD":{"distance_m":2390,"duration_s":475},"B0019067DD":{"distance_m":968,"duration_s":207},"B00190536A":{"distance_m":0,"duration_s":0},"B0019051A6":{"distance_m":7172,"duration_s":1279},"B0FFHVEECG":{"distance_m":9752,"duration_s":1678},"B0FFF0AJVN":{"distance_m":8278,"duration_s":1451},"B00190BS7S":{"distance_m":7905,"duration_s":1358}},
+    "B0019051A6": {"fixture_lodging":{"distance_m":4542,"duration_s":801},"B001907TGR":{"distance_m":6298,"duration_s":1113},"B0019135C5":{"distance_m":4304,"duration_s":800},"B001911KPA":{"distance_m":4268,"duration_s":763},"B00190BMRC":{"distance_m":4008,"duration_s":738},"B00190B8ZD":{"distance_m":5432,"duration_s":995},"B0019067DD":{"distance_m":6535,"duration_s":1148},"B00190536A":{"distance_m":7216,"duration_s":1280},"B0019051A6":{"distance_m":0,"duration_s":0},"B0FFHVEECG":{"distance_m":8492,"duration_s":1481},"B0FFF0AJVN":{"distance_m":8134,"duration_s":1440},"B00190BS7S":{"distance_m":7738,"duration_s":1343}},
+    "B0FFHVEECG": {"fixture_lodging":{"distance_m":8598,"duration_s":1490},"B001907TGR":{"distance_m":4182,"duration_s":773},"B0019135C5":{"distance_m":6946,"duration_s":1203},"B001911KPA":{"distance_m":7592,"duration_s":1330},"B00190BMRC":{"distance_m":7163,"duration_s":1277},"B00190B8ZD":{"distance_m":10006,"duration_s":1720},"B0019067DD":{"distance_m":9768,"duration_s":1699},"B00190536A":{"distance_m":9740,"duration_s":1664},"B0019051A6":{"distance_m":8536,"duration_s":1482},"B0FFHVEECG":{"distance_m":0,"duration_s":0},"B0FFF0AJVN":{"distance_m":1705,"duration_s":332},"B00190BS7S":{"distance_m":2056,"duration_s":409}},
+    "B0FFF0AJVN": {"fixture_lodging":{"distance_m":7440,"duration_s":1310},"B001907TGR":{"distance_m":2821,"duration_s":560},"B0019135C5":{"distance_m":5915,"duration_s":1044},"B001911KPA":{"distance_m":6461,"duration_s":1154},"B00190BMRC":{"distance_m":6072,"duration_s":1058},"B00190B8ZD":{"distance_m":8891,"duration_s":1547},"B0019067DD":{"distance_m":8408,"duration_s":1486},"B00190536A":{"distance_m":8310,"duration_s":1438},"B0019051A6":{"distance_m":8122,"duration_s":1426},"B0FFHVEECG":{"distance_m":1749,"duration_s":333},"B0FFF0AJVN":{"distance_m":0,"duration_s":0},"B00190BS7S":{"distance_m":544,"duration_s":170}},
+    "B00190BS7S": {"fixture_lodging":{"distance_m":6999,"duration_s":1250},"B001907TGR":{"distance_m":2379,"duration_s":449},"B0019135C5":{"distance_m":5476,"duration_s":984},"B001911KPA":{"distance_m":6121,"duration_s":1061},"B00190BMRC":{"distance_m":5636,"duration_s":999},"B00190B8ZD":{"distance_m":8449,"duration_s":1487},"B0019067DD":{"distance_m":8070,"duration_s":1392},"B00190536A":{"distance_m":7881,"duration_s":1380},"B0019051A6":{"distance_m":7770,"duration_s":1380},"B0FFHVEECG":{"distance_m":2044,"duration_s":395},"B0FFF0AJVN":{"distance_m":588,"duration_s":171},"B00190BS7S":{"distance_m":0,"duration_s":0}}
+  }
+}

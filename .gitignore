@@ -1,0 +1,29 @@
+# Local configuration and credentials
+*.env
+*.env.*
+.envrc
+!/.env.example
+
+# Python and JavaScript dependencies and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Runtime databases, logs and local test reports
+.tripflow/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+playwright-report/
+test-results/
