@@ -37,7 +37,7 @@ export function Workbench() {
       <div className="layout"><Journey snapshot={snapshot} demo={session.demo} city={city} dayIndex={dayIndex} setDay={setDay} selected={selected} setSelected={setSelected} draft={draft} setDraft={setDraft} />
         <aside className="assistant">
           <Conversation key={snapshot?.thread_id ?? "new"} session={session} sampleCity={sampleCity} setSampleCity={setSampleCity} />
-          {trip && day && <TripTools key={`${snapshot?.thread_id}:${snapshot?.version}:${dayIndex}`} day={day} days={trip.days} blocked={busy || Boolean(snapshot?.run.pending)} send={session.send} />}
+          {trip && day && snapshot?.run.pending?.type !== "selection" && <TripTools key={`${snapshot?.thread_id}:${snapshot?.version}:${dayIndex}`} day={day} days={trip.days} blocked={busy || Boolean(snapshot?.run.pending)} send={session.send} />}
           {trip && snapshot && <WeatherPanel snapshot={snapshot} blocked={busy || Boolean(snapshot.run.pending)} send={session.send} />}
           <TravelServices city={city} date={trip?.intent.start_date ?? "2027-01-16"} />
           <RunHistory run={snapshot?.run} />

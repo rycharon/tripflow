@@ -184,7 +184,7 @@ class TripPlanner:
         matrix, _ = await travel_matrix(self.tools, points, self.travel_cache, city=city, mode=mode)
         return matrix
 
-    async def plan(self, draft: TripDraft) -> PlanResult:
+    async def plan(self, draft: TripDraft, *, candidate_ids=None, lodging_candidate=None) -> PlanResult:
         missing = self._missing_inputs(draft)
         if missing:
             return PlanResult(status="needs_clarification", draft=draft, issues=missing)
@@ -194,8 +194,11 @@ class TripPlanner:
         assert city and draft.start_date and draft.lodging and draft.days in (2, 3)
         dates = [draft.start_date + timedelta(days=offset) for offset in range(draft.days)]
         try:
-            lodging = await self._resolve_place(draft.lodging, "住宿位置", city, draft.lodging_address)
+            lodging = lodging_candidate or await self._resolve_place(draft.lodging, "住宿位置", city, draft.lodging_address)
             candidates, must_ids = await self._resolve_required(draft, dates, city)
+            if candidate_ids is not None:
+                allowed = {*candidate_ids, *must_ids}
+                candidates = [poi for poi in candidates if poi.poi_id in allowed]
             capacity = draft.days * MAX_STOPS_PER_DAY
             if len(must_ids) > capacity:
                 return PlanResult(

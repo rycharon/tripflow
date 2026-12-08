@@ -12,11 +12,11 @@ from backend.app.schemas.trips import Issue
 from backend.app.schemas.workflow import Decision, Pending, Run, TraceStep
 
 
-def _run(state, kind, start, summary, *, step_status="ok", tool_name=None, **changes):
+def _run(state, kind, start, summary, *, step_status="ok", tool_name=None, agent=None, task_id=None, **changes):
     run = Run.model_validate(state["run"])
     step = TraceStep(
         step=len(run.trace) + 1, kind=kind, status=step_status, summary=summary, tool_name=tool_name,
-        duration_ms=round((perf_counter() - start) * 1000),
+        duration_ms=round((perf_counter() - start) * 1000), agent=agent, task_id=task_id,
     )
     updated = run.model_copy(update={**changes, "trace": [*run.trace, step]})
     return updated.model_dump(mode="json")

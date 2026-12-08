@@ -29,11 +29,12 @@ from backend.app.workflows.steps import (
 )
 
 class ReplanningNodes:
-    def __init__(self, data, open_tools, replan_model, step_limit):
+    def __init__(self, data, open_tools, replan_model, step_limit, coordinator=None):
         self.data = data
         self.open_tools = open_tools
         self.replan_model = replan_model
         self.step_limit = step_limit
+        self.coordinator = coordinator
 
     async def load_travel(self, scope, ids, cache):
         points = _selected_points(scope, ids)
@@ -47,6 +48,9 @@ class ReplanningNodes:
 
     async def parse_replan(self, state: WorkflowState):
         start = perf_counter()
+        multi_agent = state.get("workflow_version") == "2" and self.coordinator is not None
+        if multi_agent and self.coordinator.exhausted(state):
+            return _end(state, start, "decision", "no_feasible_plan", Issue(code="agent_step_limit", message="本轮 Agent 调查预算已用完。"))
         trip = TripPlan.model_validate(state["trip"])
         current = state.get("change", {})
         summary = [
@@ -63,6 +67,8 @@ class ReplanningNodes:
         change = ChangePatch.model_validate(merged)
         event = resolve_change(change, trip)
         changes = {"change": merged}
+        if multi_agent:
+            changes["agent_steps"] = state.get("agent_steps", 0) + 1
         if isinstance(event, Issue):
             if event.code in ("invalid_day", "poi_not_in_day"):
                 return _end(state, start, "parse", "no_feasible_plan", event)
@@ -95,6 +101,9 @@ class ReplanningNodes:
         scope = self.data.scope(state)
         if issue := scope.impossibility():
             return _end(state, start, "validate", "no_feasible_plan", issue)
+        multi_agent = state.get("workflow_version") == "2" and self.coordinator is not None
+        if multi_agent and self.coordinator.exhausted(state):
+            return _end(state, start, "decision", "no_feasible_plan", Issue(code="agent_step_limit", message="本轮 Agent 调查预算已用完。请调整条件后重试。"))
         next_step = _discovery_next(scope, state)
         if isinstance(next_step, Issue):
             if next_step.code == "candidate_details_needed":
@@ -112,7 +121,10 @@ class ReplanningNodes:
                 decision = next_step
                 policy = "recovery"
             else:
-                decision = await self.replan_model.decide(scope.decision_context(state, self.step_limit))
+                context = scope.decision_context(state, self.step_limit)
+                if multi_agent:
+                    context["multi_agent"] = True
+                decision = await self.replan_model.decide(context)
         except IntentExtractionError as error:
             if error.code == "invalid_model_output" and steps + 1 < self.step_limit:
                 issue = Issue(code=error.code, message="上一步格式不符，请只返回定义中的 JSON 动作字段。")
@@ -123,6 +135,8 @@ class ReplanningNodes:
             return _end(state, start, "decision", "upstream_unavailable",
                         Issue(code=error.code, message=str(error)))
         changes = {"decision": decision.model_dump(mode="json"), "decision_steps": steps + 1}
+        if multi_agent:
+            changes["agent_steps"] = state.get("agent_steps", 0) + 1
         if decision.action == "ask":
             issue = Issue(code="agent_question", message=decision.message or "请补充替代景点的可用信息。")
             return Command(update={**changes, "run": _pause(state, start, issue)}, goto="wait")
@@ -132,9 +146,37 @@ class ReplanningNodes:
             ))
             return Command(update={**changes, **result.update}, goto=END)
         summary = f"选择 {decision.action}。" if policy == "decision" else f"基于补搜结果继续 {decision.action}。"
-        run = _run(state, policy, start, summary)
+        run = _run(state, policy, start, summary, agent="planner" if multi_agent else None)
+        target = "solve" if decision.action == "submit" else "tool"
+        if multi_agent and decision.action in ("search_nearby", "get_poi_details", "delegate_attractions"):
+            target = "research"
         return Command(update={**changes, "run": run},
-                       goto="solve" if decision.action == "submit" else "tool")
+                       goto=target)
+
+    async def research(self, state):
+        start = perf_counter()
+        if self.coordinator.exhausted(state):
+            return _end(state, start, "decision", "no_feasible_plan", Issue(code="agent_step_limit", message="本轮 Agent 调查预算已用完。"))
+        scope = self.data.scope(state)
+        context = scope.decision_context(state, self.step_limit)
+        context.update(purpose="replan", date=scope.before.date, center={"lng": scope.center.lng, "lat": scope.center.lat},
+                       searches=state.get("searches", {}), details=state.get("details", {}),
+                       requirements=[state["message"]],
+                       excluded_ids=[stop.poi_id for day in scope.trip.days if day.day_index != scope.before.day_index for stop in day.stops]
+                           + state.get("closures", {}).get(str(scope.before.date), []))
+        result, changes = await self.coordinator.investigate(state, "attractions", "replan", context)
+        changes.update(searches=result.searches, details=result.details)
+        current = {**state, **changes}
+        if result.status == "completed":
+            return Command(update=changes, goto="decide")
+        issue = Issue(code="candidate_details_needed" if result.status == "needs_clarification" else "no_replacement",
+                      message=" ".join(result.issues) or "景点调查未找到符合条件的替代候选。")
+        if result.status == "needs_clarification":
+            return Command(update={**changes, "run": _pause(current, start, issue)}, goto="wait")
+        status = "upstream_unavailable" if result.status == "upstream_unavailable" else "no_feasible_plan"
+        tool = next((step.tool_name for step in reversed(result.trace) if step.tool_name), None)
+        ended = _end(current, start, "specialist_result", status, issue, tool_name=tool)
+        return Command(update={**changes, **ended.update}, goto=END)
 
     async def call_tool(self, state: WorkflowState):
         start = perf_counter()

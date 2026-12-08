@@ -1,4 +1,4 @@
-"""Task boundaries for the specialist agents planned after the UI migration."""
+"""Tasks and evidence exchanged by the planner and its specialists."""
 
 from datetime import date
 from typing import Literal
@@ -29,20 +29,37 @@ class CandidateEvidence(BaseModel):
     name: str
     lng: float = Field(ge=-180, le=180)
     lat: float = Field(ge=-90, le=90)
+    address: str = ""
+    exposure: Literal["indoor", "mixed", "outdoor", "unknown"] = "unknown"
+    opening: dict | None = None
+    visit_duration_min: int = Field(default=60, gt=0)
     reason: str
     evidence: list[Evidence] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)
 
 
+class ResearchStep(BaseModel):
+    action: str
+    summary: str
+    tool_name: str | None = None
+    duration_ms: int = 0
+    status: str = "ok"
+
+
 class SpecialistResult(BaseModel):
     task_id: str
+    role: Literal["attractions", "lodging"] | None = None
+    purpose: str = ""
     status: Literal["completed", "needs_clarification", "no_results", "upstream_unavailable"]
     candidates: list[CandidateEvidence] = Field(default_factory=list)
     issues: list[str] = Field(default_factory=list)
+    searches: dict = Field(default_factory=dict)
+    details: dict = Field(default_factory=dict)
+    trace: list[ResearchStep] = Field(default_factory=list)
+    steps_used: int = 0
 
 
 class LodgingSelection(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    request_id: str
-    candidate_id: str
-    expected_version: int = Field(ge=0)
+    action: Literal["select"]
+    candidate_id: str = Field(min_length=1)

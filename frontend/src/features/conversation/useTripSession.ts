@@ -148,6 +148,7 @@ export function useTripSession() {
     return execute(state?.trip ? "replan" : "create", message);
   }
   function respond(action: string) { return execute("resume", "", { action }); }
+  function selectLodging(candidateId: string) { return execute("resume", "", { action: "select", candidate_id: candidateId }); }
   async function refresh() {
     setError("");
     try {
@@ -177,5 +178,5 @@ export function useTripSession() {
     history.replaceState(null, "", url);
   }
 
-  return { snapshot, health, demo, busy, error, operation, send, respond, refresh, recover, newTrip };
+  return { snapshot, health, demo, busy, error, operation, send, respond, selectLodging, refresh, recover, newTrip };
 }

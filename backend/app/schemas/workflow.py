@@ -2,10 +2,11 @@
 
 from typing import Annotated, Literal, TypedDict
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_serializer
 
 from backend.app.schemas.trips import BudgetSummary, ConfirmedOpening, DayPlan, Issue, Text, TripPlan
 from backend.app.schemas.contracts import ConversationMessage
+from backend.app.schemas.agents import CandidateEvidence, LodgingSelection, SpecialistResult
 
 
 class ChangePatch(BaseModel):
@@ -40,7 +41,7 @@ class RequestedConstraints(BaseModel):
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    action: Literal["submit", "search_nearby", "get_poi_details", "ask", "finish"]
+    action: Literal["submit", "search_nearby", "get_poi_details", "delegate_attractions", "ask", "finish"]
     poi_ids: list[str] = Field(default_factory=list, max_length=4)
     keywords: Text | None = Field(default=None, max_length=60)
     poi_id: str | None = None
@@ -49,8 +50,18 @@ class Decision(BaseModel):
 
 class Pending(BaseModel):
     request_id: str
-    type: Literal["clarification", "confirmation"]
+    type: Literal["clarification", "confirmation", "selection"]
     message: str
+    candidates: list[CandidateEvidence] = Field(default_factory=list)
+    city: str | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        result = handler(self)
+        if self.type != "selection":
+            result.pop("candidates", None)
+            result.pop("city", None)
+        return result
 
 
 class TraceStep(BaseModel):
@@ -60,6 +71,8 @@ class TraceStep(BaseModel):
     duration_ms: int
     summary: str
     tool_name: str | None = None
+    agent: Literal["planner", "attractions", "lodging"] | None = None
+    task_id: str | None = None
 
 
 class DayChange(BaseModel):
@@ -77,7 +90,7 @@ class Run(BaseModel):
     run_id: str
     kind: Literal["plan", "replan"]
     status: Literal[
-        "running", "completed", "needs_clarification", "awaiting_confirmation",
+        "running", "completed", "needs_clarification", "awaiting_confirmation", "awaiting_selection",
         "no_feasible_plan", "cancelled", "upstream_unavailable",
     ] = "running"
     disruption: Disruption | None = None
@@ -86,11 +99,12 @@ class Run(BaseModel):
     pending: Pending | None = None
     issues: list[Issue] = Field(default_factory=list)
     trace: list[TraceStep] = Field(default_factory=list)
+    tasks: list[SpecialistResult] = Field(default_factory=list)
 
 
 class Snapshot(BaseModel):
     schema_version: Literal[1] = 1
-    workflow_version: Literal["1"] = "1"
+    workflow_version: Literal["1", "2"] = "1"
     state_revision: int = 0
     event_cursor: int = 0
     messages: list[ConversationMessage] = Field(default_factory=list)
@@ -123,6 +137,12 @@ class WorkflowState(TypedDict, total=False):
     submitted: list[list[str]]
     base_version: int
     approved_request: str | None
+    agent_steps: int
+    specialist_results: dict
+    initial_candidate_ids: list[str]
+    selected_lodging: dict | None
+    initial_task_id: str
+    plan_feedback: list[dict]
 
 
 class MessageRequest(BaseModel):
@@ -151,5 +171,5 @@ class ResumeRequest(BaseModel):
     run_id: Text
     request_id: Text
     expected_version: Annotated[int, Field(ge=0, strict=True)]
-    response: Annotated[Answer | Approval, Field(discriminator="action")]
+    response: Annotated[Answer | Approval | LodgingSelection, Field(discriminator="action")]
     operation_id: Text | None = Field(default=None, max_length=128)

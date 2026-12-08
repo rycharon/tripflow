@@ -21,9 +21,20 @@ export interface Trip {
 }
 export interface Trace {
   step: number; kind: string; status: string; duration_ms: number; summary: string; tool_name: string | null;
+  agent?: "planner" | "attractions" | "lodging"; task_id?: string | null;
+}
+export interface CandidateEvidence extends Place {
+  address?: string; reason: string; missing_fields: string[];
+  evidence: { source: string; fields?: string[]; checked_on?: string | null }[];
+}
+export interface SpecialistResult {
+  task_id: string; role: "attractions" | "lodging"; purpose?: string;
+  status: string; candidates: CandidateEvidence[]; issues?: string[]; steps_used: number;
 }
 export interface Run {
-  run_id: string; kind: string; status: string; pending: { type: string; request_id: string; message: string } | null;
+  run_id: string; kind: string; status: string;
+  pending: { type: string; request_id: string; message: string; candidates?: CandidateEvidence[] } | null;
+  tasks?: SpecialistResult[];
   proposal: Proposal | null; trace: Trace[]; issues: { code: string; message: string }[];
   disruption: { type: string; affected_day: number; destination_day?: number; target_poi_id?: string } | null;
 }
@@ -34,6 +45,7 @@ export interface Snapshot {
 }
 export interface Demo {
   example_message: string; examples: Record<string, string>; places: Place[]; city_places: Record<string, Place[]>;
+  lodging_examples?: Record<string, string>;
   map: { key: string; service_host: string } | null;
 }
 export interface Health { status: string; data_mode: string; model_mode: string }
@@ -42,4 +54,4 @@ export interface Operation {
   can_recover?: boolean;
   error?: { message?: string; code?: string } | string | null;
 }
-export interface Reply { action: string; text?: string }
+export interface Reply { action: string; text?: string; candidate_id?: string }

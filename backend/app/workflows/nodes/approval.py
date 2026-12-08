@@ -28,6 +28,15 @@ class ApprovalNodes:
             updated = _run(state, "resume", start, "用户取消或拒绝本次方案。", pending=None, status="cancelled")
             return Command(update={"run": updated}, goto=END)
         updated = _run(state, "resume", start, "收到用户回复。", pending=None, status="running")
+        if run.pending.type == "selection":
+            chosen = next((item for item in run.pending.candidates if item.poi_id == response.get("candidate_id")), None)
+            draft = TripDraft.model_validate(state["draft"])
+            if chosen is None or run.pending.city != draft.destination:
+                return _end(state, start, "resume", "no_feasible_plan", Issue(code="selection_conflict", message="住宿候选与当前请求不匹配，请重新查询。"))
+            selected = {**chosen.model_dump(mode="json"), "source": chosen.evidence[0].source if chosen.evidence else "amap"}
+            draft = draft.model_copy(update={"lodging": chosen.name, "lodging_address": chosen.address})
+            updated = _run({**state, "run": updated}, "selection", start, f"已选择住宿「{chosen.name}」，继续排程。", agent="planner")
+            return Command(update={"run": updated, "draft": draft.model_dump(mode="json"), "selected_lodging": selected}, goto="schedule")
         if run.pending.type == "confirmation":
             return Command(update={"run": updated, "approved_request": run.pending.request_id}, goto="commit")
         node = "plan" if run.kind == "plan" else "parse_replan"

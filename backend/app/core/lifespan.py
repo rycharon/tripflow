@@ -49,6 +49,7 @@ def application_lifespan(settings=None, *, open_tools=None, initial_model=None, 
         app.state.demo = {
             "example_message": examples["南京"], "places": places["南京"],
             "examples": examples, "city_places": places,
+            "lodging_examples": {city: f"2027年1月16日起{city}玩三天，还没订酒店，请推荐住宿，喜欢历史，行程轻松。" for city in examples},
             "map": {"key": active.amap_js_key, "service_host": proxy.rstrip("/")}
             if active.amap_js_key and proxy else None,
         }
@@ -64,8 +65,10 @@ def application_lifespan(settings=None, *, open_tools=None, initial_model=None, 
             )
             policy = replan_model or ScriptedReplanner()
         async with AsyncSqliteSaver.from_conn_string(active.db_path) as checkpointer:
+            specialist_client = ChatJsonClient(active.model_url, active.model_key, active.model_id, direct=active.direct) if active.model_mode == "live" else None
             graph = build_graph(checkpointer, open_tools or maps_for(active), initial, policy,
-                                fixture=active.data_mode == "fixture", step_limit=active.step_limit)
+                                fixture=active.data_mode == "fixture", step_limit=active.step_limit,
+                                specialist_client=specialist_client, agent_step_limit=active.agent_step_limit)
             app.state.sessions = Sessions(active, graph)
             app.state.operations = Operations(app.state.sessions, OperationStore(active.db_path))
             app.state.travel_services_tools = open_tools or maps_for(active)

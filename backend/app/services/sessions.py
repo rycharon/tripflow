@@ -18,7 +18,7 @@ class Sessions:
         self.busy = set()
 
     def config(self, thread_id):
-        return {"configurable": {"thread_id": thread_id}, "recursion_limit": 2 * self.settings.step_limit + 15}
+        return {"configurable": {"thread_id": thread_id}, "recursion_limit": 2 * max(self.settings.step_limit, self.settings.agent_step_limit) + 15}
 
     @asynccontextmanager
     async def writing(self, thread_id):
@@ -56,7 +56,7 @@ class Sessions:
         if not checkpoint.values.get("run"):
             raise ApiError(404, "THREAD_NOT_FOUND", "找不到此行程会话。")
         state = checkpoint.values
-        if state.get("schema_version", 1) != 1 or state.get("workflow_version", "1") != "1":
+        if state.get("schema_version", 1) != 1 or state.get("workflow_version", "1") not in ("1", "2"):
             raise conflict("该会话需要对应的工作流版本，请使用匹配版本的服务。")
         if recover:
             if (state["data_mode"], state["model_mode"]) != (self.settings.data_mode, self.settings.model_mode):
@@ -76,7 +76,7 @@ class Sessions:
     async def create(self, message, *, thread_id=None, run_id=None):
         thread_id = thread_id or uuid4().hex
         start = {
-            "schema_version": 1, "workflow_version": "1",
+            "schema_version": 1, "workflow_version": "2", "agent_steps": 0, "specialist_results": {},
             "version": 0, "trip": None, "draft": {}, "message": message, "travel_cache": {}, "closures": {},
             "data_mode": self.settings.data_mode, "model_mode": self.settings.model_mode,
             "run": Run(run_id=run_id or uuid4().hex, kind="plan").model_dump(mode="json"),
@@ -102,6 +102,7 @@ class Sessions:
                 "run": Run(run_id=run_id or uuid4().hex, kind="replan").model_dump(mode="json"),
                 "change": {}, "decision": {}, "decision_steps": 0, "searches": {}, "details": {},
                 "submitted": [], "approved_request": None,
+                "agent_steps": 0,
             }
             await self.execute(thread_id, start, start["run"])
             result = await self.get(thread_id)
@@ -124,8 +125,11 @@ class Sessions:
             if (pending is None or not checkpoint.interrupts or request.run_id != run.run_id
                     or request.request_id != pending.request_id):
                 raise conflict("本次确认或追问已经结束，或请求 ID 已过期。")
-            valid_actions = ("answer", "cancel") if pending.type == "clarification" else ("approve", "reject")
+            valid_actions = {"clarification": ("answer", "cancel"), "confirmation": ("approve", "reject"),
+                             "selection": ("select", "cancel")}[pending.type]
             if request.response.action not in valid_actions:
                 raise ApiError(422, "VALIDATION_ERROR", "回复操作与当前待处理请求不符。")
+            if request.response.action == "select" and request.response.candidate_id not in {item.poi_id for item in pending.candidates}:
+                raise ApiError(422, "VALIDATION_ERROR", "请选择当前推荐列表中的住宿。")
             await self.execute(thread_id, Command(resume=request.response.model_dump(mode="json")))
             return self._check_change_result(await self.get(thread_id))

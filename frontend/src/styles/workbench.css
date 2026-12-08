@@ -24,6 +24,21 @@
 .conversation-history li span { display: block; color: var(--muted); font-size: .78rem; margin-bottom: 3px; }
 .conversation-history p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .conversation-history .user-message { background: var(--moss); }
+.lodging-selection { display: grid; gap: 12px; margin-top: 12px; }
+.lodging-candidate { padding: 12px; border: 1px solid #e4cbbd; border-radius: 8px; background: var(--white); overflow-wrap: anywhere; }
+.lodging-candidate h3 { font-size: .98rem; line-height: 1.5; }
+.lodging-address, .lodging-availability { font-size: .84rem; color: var(--muted); }
+.lodging-sources { margin-block: 8px; font-size: .82rem; }
+.lodging-candidate .button { margin-top: 3px; }
+.record-agent { color: var(--muted); font-size: .76rem; }
+.specialist-tasks { padding: 0 20px 16px; }
+.specialist-task { padding-block: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+.specialist-task summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+.specialist-task .task-count { margin-top: 6px; }
+.specialist-task ul { padding-left: 17px; margin-block: 7px; }
+.specialist-task li + li { margin-top: 8px; }
+.specialist-task strong { color: var(--ink); }
+.specialist-task .candidate-missing { font-size: .8rem; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

@@ -14,6 +14,7 @@ class Settings:
     model_mode: str = "scripted"
     db_path: str = ".tripflow/checkpoints.sqlite3"
     step_limit: int = 5
+    agent_step_limit: int = 24
     amap_key: str | None = field(default=None, repr=False)
     model_url: str | None = None
     model_key: str | None = field(default=None, repr=False)
@@ -38,6 +39,7 @@ class Settings:
             model_mode=value("TRIPFLOW_MODEL_MODE", "scripted"),
             db_path=value("TRIPFLOW_DB_PATH", ".tripflow/checkpoints.sqlite3"),
             step_limit=int(value("TRIPFLOW_STEP_LIMIT", "5")),
+            agent_step_limit=int(value("TRIPFLOW_AGENT_STEP_LIMIT", "24")),
             amap_key=value("AMAP_API_KEY"), model_url=value("LLM_BASE_URL"), model_key=value("LLM_API_KEY"),
             model_id=value("LLM_MODEL_ID"), direct=value("TRIPFLOW_DIRECT", "0") == "1",
             amap_js_key=value("TRIPFLOW_AMAP_JS_KEY"),
@@ -50,8 +52,8 @@ class Settings:
     def validate(self):
         if self.data_mode not in ("live", "fixture") or self.model_mode not in ("live", "scripted"):
             raise ValueError("Invalid TripFlow data or model mode")
-        if self.step_limit < 1:
-            raise ValueError("TRIPFLOW_STEP_LIMIT must be positive")
+        if self.step_limit < 1 or self.agent_step_limit < 1:
+            raise ValueError("TripFlow step limits must be positive")
         if not 0 < self.weather_interval < float("inf") or not 0 < self.workflow_timeout < float("inf"):
             raise ValueError("TripFlow timing configuration must be finite and positive")
         if self.data_mode == "live" and not self.amap_key:

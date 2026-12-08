@@ -118,6 +118,7 @@ class TripDraft(BaseModel):
     days: int | None = Field(default=None, ge=1)
     lodging: Text | None = None
     lodging_address: Text | None = None
+    lodging_preference: Text | None = None
     transport_mode: TransportMode | None = None
     must_visit_names: list[Text] | None = None
     preferences: list[Text] | None = None

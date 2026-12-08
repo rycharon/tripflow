@@ -79,9 +79,12 @@ class Operations:
         if (not pending or not checkpoint.interrupts or command.run_id != run["run_id"]
                 or command.request_id != pending["request_id"]):
             raise conflict("本次确认或追问已经结束，或请求 ID 已过期。")
-        valid = ("answer", "cancel") if pending["type"] == "clarification" else ("approve", "reject")
+        valid = {"clarification": ("answer", "cancel"), "confirmation": ("approve", "reject"),
+                 "selection": ("select", "cancel")}[pending["type"]]
         if command.response["action"] not in valid:
             raise ApiError(422, "VALIDATION_ERROR", "回复操作与当前待处理请求不符。")
+        if command.response["action"] == "select" and command.response["candidate_id"] not in {item["poi_id"] for item in pending.get("candidates", [])}:
+            raise ApiError(422, "VALIDATION_ERROR", "请选择当前推荐列表中的住宿。")
 
     def launch(self, record, *, recovering=False):
         task = asyncio.create_task(self.work(record, recovering=recovering))
@@ -125,7 +128,7 @@ class Operations:
         command = record["command"]
         message = command.get("message") or (command.get("response") or {}).get("text")
         if not message and command["action"] == "resume":
-            message = {"approve": "接受调整", "reject": "保留原行程", "cancel": "取消本次请求"}.get(command["response"]["action"])
+            message = {"approve": "接受调整", "reject": "保留原行程", "cancel": "取消本次请求", "select": "选择住宿"}.get(command["response"]["action"])
         self.store.started(record, message)
         try:
             snapshot = await self.continue_run(record) if recovering else await self.invoke(record)

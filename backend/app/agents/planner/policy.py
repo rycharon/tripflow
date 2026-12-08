@@ -35,6 +35,12 @@ affected_ids 非空时至少补一个新景点。用户要求室内替代时，�
 usage.step_limit 约束总步数，避免重复已经失败的组合。如果反馈说返回太晚、时间窗不够，试着移除可选景点。
 用户确认权限和最终约束由程序校验。"""
 
+SUPERVISE_PROMPT = DECIDE_PROMPT + """
+本轮是多Agent工作流，你是主Agent。需要调查替代或补充详情时，使用
+action=delegate_attractions，可用keywords或message描述任务，交给独立景点调查Agent。
+专家返回后根据新的已核实候选submit；仍缺营业时间等事实时向用户ask。
+有可行的已核实备选时直接复用，避免无目的地重复委派。"""
+
 
 class ReplanModel(Protocol):
     async def parse(self, message: str, current: dict, day_summary: list[dict]) -> ChangePatch: ...
@@ -51,7 +57,8 @@ class ChatReplanner:
         }, ChangePatch)
 
     async def decide(self, context: dict) -> Decision:
-        return await self.client.request(DECIDE_PROMPT, context, Decision)
+        prompt = SUPERVISE_PROMPT if context.get("multi_agent") else DECIDE_PROMPT
+        return await self.client.request(prompt, context, Decision)
 
 
 DAY_NUMBER = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4}
@@ -113,6 +120,8 @@ class DemoPlanningExtractor:
             fields["preferences"] = ["历史"]
         if "轻松" in message:
             fields["pace"] = "relaxed"
+        if any(word in message for word in ("经济型", "舒适型", "豪华", "民宿", "交通方便", "近地铁")):
+            fields["lodging_preference"] = message
         if match := re.search(r"预算\s*(\d+(?:\.\d{1,2})?)", message):
             fields["budget_limit"] = match[1]
         return TripDraft.model_validate(fields)
@@ -202,7 +211,7 @@ class ScriptedReplanner:
             if ids and ids not in tried:
                 return Decision(action="submit", poi_ids=ids)
         if not context["searched"]:
-            return Decision(action="search_nearby", keywords="博物馆")
+            return Decision(action="delegate_attractions" if context.get("multi_agent") else "search_nearby", keywords="博物馆")
         for item in context["candidates"]:
             if not item["verified"] and not item["detail_checked"]:
                 return Decision(action="get_poi_details", poi_id=item["poi_id"])

@@ -14,11 +14,14 @@ from backend.app.schemas.workflow import WorkflowState
 from backend.app.workflows.steps import _run, _end, _pause
 
 class PlanningNodes:
-    def __init__(self, open_tools, initial_model):
+    def __init__(self, open_tools, initial_model, coordinator=None):
         self.open_tools = open_tools
         self.initial_model = initial_model
+        self.coordinator = coordinator
 
     async def plan(self, state: WorkflowState):
+        if state.get("workflow_version") == "2" and self.coordinator:
+            return await self.coordinator.collect(state)
         start = perf_counter()
         cache = dict(state.get("travel_cache", {}))
         draft = TripDraft.model_validate(state.get("draft", {}))

@@ -28,6 +28,9 @@ SYSTEM_PROMPT = """从用户消息中提取城市短途旅游规划的需求变�
 JSON 字段如下，省略未提供或无法确认的字段：
 destination：目的地城市，如南京、苏州。start_date：包含年份的 YYYY-MM-DD。days：天数。
 lodging：住宿地点完整名称。lodging_address：用户提供的住宿地址。
+lodging_preference：用户提出的住宿类型、商圈或每晚预算等偏好。
+用户尚未订酒店、希望推荐酒店时，省略lodging字段或将其设为null，禁止输出空字符串。
+经济型酒店、交通方便等泛化偏好放在lodging_preference。
 transport_mode：用户明确要求的市内出行方式，驾车或打车为 driving，步行为 walking，公交或地铁为 transit。未指定时省略。
 must_visit_names：明确说必去的景点名称数组。preferences：兴趣标签数组。
 pace：relaxed（轻松）、moderate（适中）或 intensive（紧凑）。

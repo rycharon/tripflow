@@ -159,7 +159,8 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(result["run"]["status"], "no_feasible_plan")
             self.assertEqual(result["run"]["issues"][0]["code"], "step_limit")
             calls = [step["status"] for step in result["run"]["trace"] if step["tool_name"] == "search_nearby"]
-            self.assertEqual(calls, ["ok", "reused", "reused"])
+            self.assertEqual(calls, ["ok"])
+            self.assertEqual(sum(step["kind"] == "decision" and step["status"] == "ok" for step in result["run"]["trace"]), 3)
             self.assertEqual(result["trip"], original["trip"])
 
     def test_search_failure_is_a_structured_result(self):
