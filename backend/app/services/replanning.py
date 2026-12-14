@@ -1,17 +1,22 @@
-"""Resolve travel changes and build scheduling problems for affected days."""
+"""Resolve travel changes and build scheduling problems for affected days.
+
+动态重排业务解析器：把用户的突发变更（下雨、闭馆、延误、跨日移动）映射为受影响日期、
+新增约束条件、可用候选列表以及受影响的必去点，并负责重排后的预算增量更新。
+"""
 
 from dataclasses import dataclass
 from math import cos, hypot, radians
 
-from backend.app.services.scheduling import DayProblem, Visit, solve_day
-from backend.app.services.planning import _label, summarize_budget
+from backend.app.services.scheduling import DayProblem, Visit
+from backend.app.services.planning import ACTIVE_LIMITS, _label, summarize_budget
 from backend.app.schemas.trips import BudgetSummary, CatalogPoi, DayPlan, Issue, TripDraft, TripPlan, clock_min, clock_text
 from backend.app.integrations.amap import Coordinate, TravelTime
-from backend.app.integrations.fixture import load_city_catalog, load_city_fixture
+from backend.app.storage.catalog import load_city_catalog
 from backend.app.schemas.workflow import ChangePatch, Disruption, RequestedConstraints, Run, WorkflowState
 
 
 def resolve_change(patch: ChangePatch, trip: TripPlan):
+    """校验结构化变更补丁并锁定具体的事件类型、原日期序号与目标景点 ID；缺项返回 Issue 触发追问。"""
     if patch.type is None:
         return Issue(code="missing_event", message="请说明是下雨、景点闭馆、出发延误，还是要移动某个景点。")
     if patch.affected_day is None:
@@ -46,6 +51,7 @@ def resolve_change(patch: ChangePatch, trip: TripPlan):
 
 
 def resolve_constraints(patch: ChangePatch, before: DayPlan):
+    """解析延误出发时间、最晚返程时刻及室内要求，校验其与原日程时间边界的一致性。"""
     if patch.unresolved_return:
         return Issue(code="missing_return_time", message="当天最晚需要几点回到住宿地点？请提供具体时间。")
     if patch.return_by is not None:
@@ -81,6 +87,7 @@ def _distance_m(point: Coordinate, center: Coordinate) -> float:
 
 @dataclass
 class ReplanScope:
+    """单日重排的完整问题上下文，封装排程问题、必保必去点与已核实/待核实候选集。"""
     trip: TripPlan
     before: DayPlan
     problem: DayProblem
@@ -92,6 +99,7 @@ class ReplanScope:
     suggested_search_terms: list[str]
 
     def impossibility(self) -> Issue | None:
+        """在调用大模型前用零通勤下界快速判定必去景点或出发/返程时刻是否显然无解。"""
         constraints = self.problem.constraints
         if clock_min(constraints.start_at) >= clock_min(constraints.return_by):
             return Issue(code="departure_after_deadline", message=(
@@ -102,21 +110,19 @@ class ReplanScope:
         available = self.problem.visits.keys()
         if any(pid not in available for pid in self.preserve_required):
             return None  # A user may be able to verify missing opening data.
-        lodging_id = self.trip.intent.lodging.poi_id
-        ids = [lodging_id, *self.preserve_required]
-        optimistic_matrix = {
-            (origin, destination): TravelTime(0, 0, "lower_bound")
-            for origin in ids for destination in ids if origin != destination
-        }
-        if solve_day(self.problem, self.preserve_required, lodging_id, optimistic_matrix).plan is None:
-            names = "、".join(self.problem.visits[pid].poi.name for pid in self.preserve_required)
-            return Issue(code="required_time_conflict", message=(
-                f"即使不计通勤，也无法在 {constraints.start_at} 至 {constraints.return_by} 之间"
-                f"满足必去景点「{names}」的开放时段和完整停留要求。"
-            ))
+        start = clock_min(constraints.start_at)
+        end = clock_min(constraints.return_by)
+        visits = [self.problem.visits[pid] for pid in self.preserve_required]
+        too_long = sum(v.poi.visit_duration_min for v in visits) > end - start
+        no_window = any(not any(
+            max(start, clock_min(w.opens)) + v.poi.visit_duration_min <= min(end, clock_min(w.closes))
+            and max(start, clock_min(w.opens)) <= clock_min(w.last_entry or w.closes)
+            for w in v.hours) for v in visits)
+        if too_long or no_window:
+            return Issue(code="required_time_conflict", message="即使不计通勤，必去景点的停留或开放窗口也无法满足当天时间要求。")
         return None
 
-    def decision_context(self, state: WorkflowState, limit: int):
+    def research_context(self, state: WorkflowState, limit: int):
         run = Run.model_validate(state["run"])
         return {
             "city": self.trip.intent.destination,
@@ -131,7 +137,6 @@ class ReplanScope:
                 for key, hits in state.get("searches", {}).items()
             ],
             "suggested_search_terms": self.suggested_search_terms,
-            "submitted": state.get("submitted", []),
             "requested_constraints": run.requested_constraints.model_dump(mode="json"),
             "time_limits": self.problem.constraints.model_dump(mode="json"),
             "preferences": self.trip.intent.preferences,
@@ -141,29 +146,27 @@ class ReplanScope:
 
 
 class ReplanData:
-    def __init__(self, fixture: bool):
-        self.fixture = fixture
+    """从 PostgreSQL 加载城市景点库与闭馆覆盖规则，为重排和提交复核构造 ReplanScope。"""
+    def __init__(self, settings=None):
+        self.settings = settings
         self._catalogs = {}
-        self._overrides = {}
         self.catalog = self.catalog_for("南京")
 
     def catalog_for(self, city):
         if city not in self._catalogs:
             self._catalogs[city] = {item["poi_id"]: CatalogPoi.model_validate(item)
-                                    for item in load_city_catalog(city)["pois"]}
+                                    for item in load_city_catalog(city, self.settings)["pois"]}
         return self._catalogs[city]
-
-    def overrides_for(self, city):
-        if not self.fixture:
-            return {}
-        if city not in self._overrides:
-            self._overrides[city] = load_city_fixture(city).get("opening_overrides", {})
-        return self._overrides[city]
 
     def scope(self, state: WorkflowState, day_index: int | None = None) -> ReplanScope:
         trip = TripPlan.model_validate(state["trip"])
+        effective = TripDraft.model_validate(state.get("effective_draft", state.get("draft", {})))
+        pace_changed = effective.pace is not None and effective.pace != trip.intent.pace
+        trip = trip.model_copy(update={"intent": trip.intent.model_copy(update={
+            "transport_mode": effective.transport_mode or trip.intent.transport_mode,
+            "pace": effective.pace or trip.intent.pace,
+            "preferences": effective.preferences if effective.preferences is not None else trip.intent.preferences})})
         catalog = self.catalog_for(trip.intent.destination)
-        overrides = self.overrides_for(trip.intent.destination)
         run = Run.model_validate(state["run"])
         event, requested = run.disruption, run.requested_constraints
         assert event is not None and requested is not None
@@ -177,13 +180,13 @@ class ReplanData:
         reserved = {stop.poi_id for day in trip.days if day.day_index != before.day_index for stop in day.stops}
         reserved.discard(moved_in)
         closed = set(state.get("closures", {}).get(before.date.isoformat(), []))
-        closed.update(overrides.get(before.date.isoformat(), {}))
         lodging = trip.intent.lodging
         destination = Coordinate(lodging.lng, lodging.lat)
         indoor = requested.indoor_only
         if indoor is None:
             indoor = before.constraints.indoor_only or event.type == "rain"
         constraints = before.constraints.model_copy(update={
+            "active_limit_min": ACTIVE_LIMITS[effective.pace] if pace_changed else before.constraints.active_limit_min,
             "start_at": requested.start_at or before.constraints.start_at,
             "indoor_only": indoor,
             "return_by": requested.return_by or before.constraints.return_by,
@@ -271,6 +274,7 @@ class ReplanData:
 
 
 def budget_after(draft: TripDraft, days: list[tuple[DayPlan, DayPlan]], previous: BudgetSummary):
+    """当重排改动了景点或通勤耗时时，使受影响的估算费用项失效并标记需人工重新核对。"""
     changed = set()
     old_ids, new_ids = [], []
     for before, after in days:

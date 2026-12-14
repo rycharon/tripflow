@@ -1,27 +1,19 @@
-"""Planning intent extraction and repeatable offline model responses."""
+"""Live structured intent extraction.
 
-from collections import deque
-from collections.abc import Iterable
+初次规划需求提取器：把自然语言需求解析为增量 `TripDraft` 补丁，
+通过共享的真实模型客户端提取需求。
+"""
+
 from typing import Protocol
 
 from backend.app.integrations.llm import ChatJsonClient, IntentExtractionError
 from backend.app.schemas.trips import TripDraft
+from backend.app.context.builder import ContextBuilder
+from backend.app.memory.preferences import IntentExtraction, PREFERENCE_INSTRUCTION
 
 
 class IntentExtractor(Protocol):
-    async def extract(self, message: str, current: TripDraft) -> TripDraft: ...
-
-
-class ScriptedExtractor:
-    """Predefined model responses used for deterministic offline checks."""
-
-    def __init__(self, patches: Iterable[TripDraft]):
-        self._patches = deque(patches)
-
-    async def extract(self, message: str, current: TripDraft) -> TripDraft:
-        if not self._patches:
-            raise IntentExtractionError("script_exhausted", "没有与本次输入对应的固定提取结果。")
-        return self._patches.popleft()
+    async def extract(self, message: str, current: TripDraft, *, conversation=None) -> TripDraft: ...
 
 
 SYSTEM_PROMPT = """从用户消息中提取城市短途旅游规划的需求变更。只返回一个 JSON 对象。
@@ -46,10 +38,15 @@ opens、closes，可选 last_entry。时间用 HH:mm。
 
 
 
-class ChatIntentExtractor(ChatJsonClient):
-    async def extract(self, message: str, current: TripDraft) -> TripDraft:
-        return await self.request(
-            SYSTEM_PROMPT,
-            {"current_draft": current.model_dump(mode="json", exclude_none=True), "user_message": message},
-            TripDraft,
-        )
+class ChatIntentExtractor:
+    """调用 OpenAI 兼容 JSON 接口，从自然语言提取结构化需求字段。"""
+
+    def __init__(self, client: ChatJsonClient, settings=None):
+        self.client = client
+        self.context_builder = ContextBuilder.from_settings(settings)
+
+    async def extract(self, message: str, current: TripDraft, *, conversation=None) -> TripDraft:
+        package = await self.context_builder.prepare(client=self.client, role="intent",
+            instruction=SYSTEM_PROMPT + PREFERENCE_INSTRUCTION, conversation=conversation,
+            task_payload={"current_draft": current.model_dump(mode="json", exclude_none=True), "user_message": message})
+        return await self.client.request(package.messages[0]["content"], package.layers, IntentExtraction)

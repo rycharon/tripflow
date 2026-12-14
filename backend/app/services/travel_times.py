@@ -1,4 +1,8 @@
-"""Build and reuse directed travel edges for the same city and mode."""
+"""Build and reuse directed travel edges for the same city and mode.
+
+构建并缓存同城、同交通方式的有向通勤矩阵（存于会话状态的 travel_cache 中），
+避免规划与重排阶段重复请求高德路线接口。
+"""
 
 import asyncio
 from dataclasses import asdict
@@ -23,12 +27,27 @@ def edge_key(
 def cached_matrix(
     points: dict[str, Coordinate], cache: TravelCache, *, mode: TransportMode = "driving", city: str = "南京",
 ):
+    """仅从已有缓存组装当前点集的有向通勤矩阵（不触发外部查询，用于重审与快速校验）。"""
     matrix = {}
     for origin_id, origin in points.items():
         for dest_id, dest in points.items():
             if origin_id != dest_id and (edge := cache.get(edge_key(origin, dest, mode=mode, city=city))) is not None:
                 matrix[origin_id, dest_id] = TravelTime(**edge)
     return matrix
+
+
+def unavailable_edges(
+    points: dict[str, Coordinate], cache: TravelCache, *, mode: TransportMode = "driving", city: str = "南京",
+) -> set[tuple[str, str]]:
+    """返回已在缓存中确认无可用路线（值为 None）的有向边。"""
+    missing: set[tuple[str, str]] = set()
+    for origin_id, origin in points.items():
+        for dest_id, dest in points.items():
+            if origin_id != dest_id:
+                key = edge_key(origin, dest, mode=mode, city=city)
+                if key in cache and cache[key] is None:
+                    missing.add((origin_id, dest_id))
+    return missing
 
 
 async def driving_matrix(tools: MapTools, points: dict[str, Coordinate], cache: TravelCache):
@@ -39,6 +58,7 @@ async def travel_matrix(
     tools: MapTools, points: dict[str, Coordinate], cache: TravelCache, *,
     mode: TransportMode = "driving", city: str = "南京",
 ):
+    """补齐点集中缺失的有向耗时边：驾车按目的地批量查询，步行/公交按路段查询并做限流退避。"""
     requests = 0
     route_options = {} if (mode, city) == ("driving", "南京") else {"mode": mode, "city": city}
     for dest_id, dest in points.items():
