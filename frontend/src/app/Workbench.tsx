@@ -14,7 +14,6 @@ const modes: Record<string, string> = { driving: "自驾", walking: "步行", tr
 export function Workbench() {
   const session = useTripSession();
   const { snapshot, userId, health, busy, error } = session;
-  const [userDraft, setUserDraft] = useState(userId);
   const [sampleCity, setSampleCity] = useState("南京");
   const [dayIndex, setDay] = useState(1);
   const [selected, setSelected] = useState("");
@@ -22,7 +21,8 @@ export function Workbench() {
   const trip = snapshot?.trip;
   const city = trip?.intent.destination ?? sampleCity;
   const day = trip?.days.find((item) => item.day_index === dayIndex);
-  useEffect(() => { setUserDraft(userId); }, [userId]);
+  const presetUsers = ["default", "alice", "bob"];
+  const userOptions = presetUsers.includes(userId) ? presetUsers : [userId, ...presetUsers];
   // 会话、版本或运行状态变化时自动切到受影响日，并重置草案对比与选中点位状态。
   useEffect(() => {
     setDay(snapshot?.run.disruption?.affected_day ?? snapshot?.trip?.days[0]?.day_index ?? 1);
@@ -35,22 +35,15 @@ export function Workbench() {
       <div className="header-actions">
         <label className="user-switch" htmlFor="user-id" title="切换 user_id 以隔离长期用户偏好">
           <span>用户</span>
-          <input
+          <select
             id="user-id"
-            list="preset-users"
-            value={userDraft}
-            maxLength={64}
+            value={userId}
             disabled={busy}
             aria-label="当前用户标识"
-            onChange={(e) => setUserDraft(e.target.value)}
-            onBlur={() => session.switchUser(userDraft)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); session.switchUser(userDraft); (e.target as HTMLInputElement).blur(); } }}
-          />
-          <datalist id="preset-users">
-            <option value="default" />
-            <option value="alice" />
-            <option value="bob" />
-          </datalist>
+            onChange={(e) => session.switchUser(e.target.value)}
+          >
+            {userOptions.map((id) => <option key={id} value={id}>{id}</option>)}
+          </select>
         </label>
         <span id="connection" className="mode" data-connected={health ? "yes" : error ? "no" : ""}><span className="signal" /><span id="mode-text">{health ? "实时模型 · 高德服务" : "连接服务中"}</span></span>
         {(snapshot || error) && <button id="new-trip" type="button" className="button header-button" disabled={busy} onClick={() => session.newTrip()}>新建行程</button>}

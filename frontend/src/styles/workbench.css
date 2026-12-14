@@ -67,9 +67,9 @@ h2 { font-size: 1.16rem; line-height: 1.35; letter-spacing: -.015em; }
 .brand-mark i:nth-child(3) { left: 21px; top: 13px; }
 .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .user-switch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); background: #f2f7f1; border: 1px solid #e4ebe2; border-radius: 999px; padding: 3px 10px; font-size: .84rem; }
-.user-switch input { width: 82px; border: 1px solid transparent; border-radius: 999px; background: #fff; color: var(--green-dark); font: inherit; font-weight: 600; padding: 2px 8px; outline: none; }
-.user-switch input:focus { border-color: #8ab39f; }
-.user-switch input:disabled { opacity: .65; cursor: not-allowed; }
+.user-switch select { border: 1px solid transparent; border-radius: 999px; background: #fff; color: var(--green-dark); font: inherit; font-weight: 600; padding: 2px 8px; outline: none; cursor: pointer; }
+.user-switch select:focus { border-color: #8ab39f; }
+.user-switch select:disabled { opacity: .65; cursor: not-allowed; }
 .mode { display: flex; align-items: center; gap: 7px; color: var(--muted); background: #f2f7f1; border: 1px solid #e4ebe2; border-radius: 999px; padding: 5px 11px; font-size: .875rem; }
 .signal { width: 7px; height: 7px; border-radius: 50%; flex: none; background: #96aaa0; }
 .mode[data-connected="yes"] .signal { background: #338567; }
