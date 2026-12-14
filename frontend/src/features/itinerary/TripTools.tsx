@@ -1,3 +1,4 @@
+/** 快捷调整面板：提供按天跨日移动景点和出发延误分钟数表单，直接转化为自然语言发给主助手。 */
 import { useState, type FormEvent } from "react";
 import type { DayPlan } from "../../types";
 

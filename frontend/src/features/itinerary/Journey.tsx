@@ -1,3 +1,7 @@
+/**
+ * 行程主视图组件：展示日程切换页签、路线地图（MapView）、重排前后对比（Comparison）、
+ * 按日时间轴以及已知/估算/超限预算摘要。
+ */
 import { useEffect, useRef } from "react";
 import { RouteMap } from "../../lib/route-map.js";
 import { money } from "../../lib/api";
@@ -90,6 +94,7 @@ interface MapProps {
   reference: Place[]; lodging?: Place; day?: DayPlan; change?: DayChange | null; shown?: DayPlan;
   status?: string; selected: string; onSelect: (key: string) => void; draft: boolean; settings?: Demo["map"];
 }
+/** 封装 RouteMap 地图适配器生命周期：负责创建、更新路线/点位高亮及卸载销毁。 */
 function MapView(props: MapProps) {
   const root = useRef<HTMLDivElement>(null);
   const adapter = useRef<RouteMap | null>(null);

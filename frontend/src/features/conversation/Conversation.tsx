@@ -1,3 +1,4 @@
+/** 助手交互面板：承载需求输入、示例填充、中断恢复入口、追问/确认/选店挂起卡片以及闭馆模拟按钮。 */
 import { useState, type FormEvent } from "react";
 import type { Demo, Snapshot } from "../../types";
 import type { useTripSession } from "./useTripSession";
@@ -5,7 +6,7 @@ import { LodgingSelection } from "../lodging/LodgingSelection";
 
 type Session = ReturnType<typeof useTripSession>;
 export function Conversation({ session, sampleCity, setSampleCity }: { session: Session; sampleCity: string; setSampleCity: (city: string) => void }) {
-  const { snapshot, demo, busy, health, error, operation } = session;
+  const { snapshot, demo, busy, health, error } = session;
   const [message, setMessage] = useState("");
   const trip = snapshot?.trip;
   const run = snapshot?.run;
@@ -16,13 +17,13 @@ export function Conversation({ session, sampleCity, setSampleCity }: { session: 
   const blocked = busy || !health;
   const status = sessionStatus(snapshot, busy);
   const target = simulationTarget(snapshot);
-  const incomplete = operation && (operation.can_recover || ["interrupted", "recoverable"].includes(operation.status));
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!message.trim()) return;
-    await session.send(message.trim());
+    const trimmed = message.trim();
+    if (!trimmed) return;
     setMessage("");
+    await session.send(trimmed);
   }
   function fillExample(city: string, examples: Demo, needsLodging = false) {
     setSampleCity(city);
@@ -37,14 +38,12 @@ export function Conversation({ session, sampleCity, setSampleCity }: { session: 
       <div><h2 id="assistant-title">行程助手</h2><p id="assistant-caption">{trip ? "报告下雨、闭馆或具体返程时间" : "填写目的地和日期，可提供酒店或请求推荐住宿"}</p></div></div></div>
     <div id="session-status" className="session-status" role="status" aria-live="polite" hidden={!status}>{status}</div>
     <div id="error-box" className="error-box" role="alert" hidden={!error}><span id="error-text">{error}</span>
-      <button id="reload-trip" type="button" className="button text-button" disabled={busy} onClick={() => void session.refresh()}>重新连接</button>
+      <button id="reload-trip" type="button" className="button text-button" disabled={busy} onClick={() => void session.refresh()}>刷新状态</button>
     </div>
-    {incomplete && <div className="pending-card"><strong>本次操作可以继续</strong><p>服务重启中断了处理，可从保存的进度继续。</p>
-      <button type="button" className="button primary" disabled={busy} onClick={() => void session.recover()}>继续执行</button></div>}
     <div id="pending-card" className="pending-card" hidden={!pending}>
       <strong id="pending-title">{selection ? "选择住宿后继续规划" : confirmation ? run?.disruption?.type === "move" ? "跨日调整 · 待确认" : "替换必去景点 · 待确认" : "需要补充信息"}</strong>
       <p id="pending-message">{pending?.message}</p>
-      {selection && <LodgingSelection candidates={pending.candidates ?? []} blocked={blocked || Boolean(incomplete)}
+      {selection && <LodgingSelection candidates={pending.candidates ?? []} blocked={blocked}
         select={session.selectLodging} cancel={() => session.respond("cancel")} />}
       <div id="confirmation-buttons" className="form-actions" hidden={!confirmation}>
         <button id="approve" type="button" className="button primary" disabled={blocked} onClick={() => void session.respond("approve")}>接受调整</button>
@@ -52,15 +51,15 @@ export function Conversation({ session, sampleCity, setSampleCity }: { session: 
       </div>
     </div>
     {!!snapshot?.messages?.length && <details className="conversation-history"><summary>对话记录</summary>
-      <ol>{snapshot.messages.map((item, index) => <li key={index} className={item.role === "user" ? "user-message" : "assistant-message"}>
+      <ol>{snapshot.messages.map((item, index) => <li key={`${item.role}-${index}`} className={item.role === "user" ? "user-message" : "assistant-message"}>
         <span>{item.role === "user" ? "你" : "行程助手"}</span><p>{item.content}</p></li>)}</ol>
     </details>}
     <form id="message-form" onSubmit={(event) => void submit(event)} hidden={confirmation || selection}>
       <label id="message-label" htmlFor="message">{clarification ? "补充信息" : trip ? "调整需求" : "旅行需求"}</label>
-      <textarea id="message" value={message} onChange={(event) => setMessage(event.target.value)} required maxLength={4000} rows={4} disabled={blocked || Boolean(incomplete)}
+      <textarea id="message" value={message} onChange={(event) => setMessage(event.target.value)} required maxLength={4000} rows={4} disabled={blocked}
         placeholder={clarification ? "在这里补充所需信息" : trip ? "例如：第 2 天下雨，15:00 前回到住宿地点" : `例如：${sampleCity}玩三天，喜欢历史，博物馆必去`} />
       <div className="form-actions">
-        <button className="button primary" id="submit" type="submit" disabled={blocked || Boolean(incomplete)}>{busy ? "处理中…" : clarification ? "提交补充信息" : trip ? "生成调整方案" : "生成行程"}</button>
+        <button className="button primary" id="submit" type="submit" disabled={blocked}>{busy ? "处理中…" : clarification ? "提交补充信息" : trip ? "生成调整方案" : "生成行程"}</button>
         {!trip && !pending && <><button className="button text-button" id="use-example" type="button" disabled={blocked || !demo} onClick={() => demo && fillExample("南京", demo)}>填入南京三日示例</button>
           <button className="button text-button" id="use-suzhou-example" type="button" disabled={blocked || !demo} onClick={() => demo && fillExample("苏州", demo)}>填入苏州三日示例</button>
           <button className="button text-button" id="use-nanjing-lodging-example" type="button" disabled={blocked || !demo} onClick={() => demo && fillExample("南京", demo, true)}>南京未选酒店示例</button>
@@ -91,9 +90,7 @@ function sessionStatus(snapshot: Snapshot | null, busy: boolean) {
 function simulationTarget(snapshot: Snapshot | null) {
   const days = snapshot?.trip?.days ?? [];
   const required = new Set(snapshot?.trip?.intent.must_visit_poi_ids ?? []);
-  const second = days.find((day) => day.day_index === 2);
-  const ordered = snapshot?.data_mode === "fixture" && second ? [second, ...days] : days;
-  for (const day of ordered) {
+  for (const day of days) {
     const stop = day.stops.find((item) => required.has(item.poi_id));
     if (stop) return { day, stop };
   }

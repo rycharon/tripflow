@@ -1,3 +1,4 @@
+/** 住宿选择卡片组件：展示住宿推荐 Agent 核验后的候选门店、价格/房态提示与来源链接。 */
 import type { CandidateEvidence } from "../../types";
 
 export function LodgingSelection({ candidates, blocked, select, cancel }: {
@@ -20,7 +21,7 @@ export function LodgingSelection({ candidates, blocked, select, cancel }: {
 
 function CandidateSources({ evidence }: { evidence: CandidateEvidence["evidence"] }) {
   const sources = evidence.map((item) => item.source).filter((source, index, items) => items.indexOf(source) === index);
-  const labels: Record<string, string> = { fixture: "固定演示数据", amap: "高德地点查询", catalog: "已核对资料" };
+  const labels: Record<string, string> = { amap: "高德地点查询", catalog: "已核对资料" };
   return <div className="service-links lodging-sources">{sources.map((source) => {
     let url: URL;
     try { url = new URL(source); } catch { return <span key={source}>来源 · {labels[source] ?? source}</span>; }

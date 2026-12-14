@@ -1,7 +1,9 @@
+/** HTTP 请求封装、localStorage 安全读写与货币格式化工具。 */
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
+/** 统一发送 JSON 请求或无缓存 GET 请求，并把后端错误载荷规范化为 ApiError。 */
 export async function api<T>(path: string, body?: unknown, method = "POST"): Promise<T> {
   let response: Response;
   try {

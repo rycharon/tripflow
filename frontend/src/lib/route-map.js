@@ -1,3 +1,8 @@
+/**
+ * 地图渲染适配器（RouteMap）：
+ * - 默认绘制离线经纬度网格 Canvas 点位图与有向路线箭头，支持缩放、拖拽与全览居中；
+ * - 若后端配置了高德 JS Key（settings.key），则动态加载高德地图 SDK，并在加载失败时自动回退到离线点位图。
+ */
 const styles = {
   current: { color: "#16755f", width: 4, dashed: false },
   prior: { color: "#687972", width: 2.7, dashed: true },
