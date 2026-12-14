@@ -182,7 +182,13 @@ class PlanningWorkflow:
                 home = problem.intent.lodging
                 updates["selected_lodging"] = {"poi_id": home.poi_id, "name": home.name,
                     "address": draft.lodging_address or "", "lng": home.lng, "lat": home.lat, "source": home.source}
-        allowed = ["research_attractions", "get_weather", "ask", "finish"]
+        allowed = ["get_weather", "ask", "finish"]
+        needs_research = not ready or any(
+            item.get("code") not in ("research_reused", "action_not_ready", "invalid_model_output")
+            for item in state.get("plan_feedback", [])
+        )
+        if needs_research:
+            allowed.insert(0, "research_attractions")
         if ready and not draft.lodging:
             allowed.append("recommend_lodging")
         if problem is not None:
@@ -248,7 +254,7 @@ class PlanningWorkflow:
                     _, count = await travel_matrix(tools, problem.points, cache, **problem.route_options)
                 feedback = [
                     item for item in state.get("plan_feedback", [])
-                    if item.get("code") not in ("missing_travel_time", "action_not_ready")
+                    if item.get("code") not in ("missing_travel_time", "action_not_ready", "research_reused")
                 ]
                 return Command(update={"travel_cache": cache, "routes_ready": True, "plan_feedback": feedback,
                     "run": _run(state, "tool", start, f"交通工具补查 {count} 列有向耗时。", tool_name="get_travel_times",
@@ -312,8 +318,12 @@ class PlanningWorkflow:
             step_limit=max(1, min(self.step_limit, self.agent_step_limit - state.get("agent_steps", 0))))
         saved = results.get(role)
         if saved and saved["task_id"] == task.task_id and saved["status"] == "completed":
-            return SpecialistResult.model_validate(saved), {"run": _run(state, "specialist_result", start,
-                "复用已完成的专家调查。", agent=role, step_status="reused", task_id=task.task_id)}
+            next_hint = "recommend_lodging" if role == "attractions" and not draft.lodging else ("submit" if state.get("routes_ready") else "get_travel_times")
+            return SpecialistResult.model_validate(saved), {
+                "plan_feedback": [{"code": "research_reused", "message": f"{role} 专家已完成本轮调查并复用结果，请勿重复调查，直接执行 {next_hint}。"}],
+                "run": _run(state, "specialist_result", start,
+                    "复用已完成的专家调查。", agent=role, step_status="reused", task_id=task.task_id),
+            }
         active = Run.model_validate(_run(state, "delegate", start, f"主 Agent 委派 {role} 专家。", agent="planner", task_id=task.task_id))
         result = await (self.attractions.investigate(task, context) if role == "attractions" else self.lodging.recommend(task, context))
         result = result.model_copy(update={"role": role, "purpose": "initial" if run.kind == "plan" else "replan"})
