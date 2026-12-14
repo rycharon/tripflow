@@ -1,11 +1,11 @@
 import unittest
 
-from backend.app.intent import ScriptedExtractor
-from backend.app.planning import TripPlanner
-from backend.app.state import TripDraft, TripIntent
-from backend.app.tools.amap import Coordinate, MapTools
-from backend.app.tools.fixture import fixture_tools, load_city_catalog, load_city_fixture
-from backend.app.tools.routes import cached_matrix, edge_key, travel_matrix
+from backend.tests.support.models import ScriptedExtractor
+from backend.tests.support.baseline_planning import TripPlanner
+from backend.app.schemas.trips import TripDraft, TripIntent
+from backend.app.integrations.amap import Coordinate, MapTools
+from backend.tests.support.fixtures import fixture_tools, load_city_catalog, load_city_fixture
+from backend.app.services.travel_times import cached_matrix, edge_key, travel_matrix
 
 
 class CityPlanningTests(unittest.IsolatedAsyncioTestCase):

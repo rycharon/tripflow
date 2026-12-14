@@ -1,0 +1,473 @@
+{
+  "protocol": "tripflow-live-eval-v5",
+  "generated_at": "2026-12-14T15:21:57+08:00",
+  "configuration": {
+    "model_id": "qwen3.8-flash",
+    "enable_thinking": false,
+    "max_output_tokens": 4096,
+    "context_budget_tokens": 20000,
+    "workflow_version": "5"
+  },
+  "summary": {
+    "total_cases": 8,
+    "passed_cases": 8,
+    "pass_rate": 1.0,
+    "total_turns": 17,
+    "planning_or_replan_turns": 14,
+    "first_pass_turns": 13,
+    "first_pass_rate": 0.9286,
+    "format_failures": 0,
+    "action_rejections": 2,
+    "avg_elapsed_ms": 36224,
+    "p50_elapsed_ms": 33303,
+    "p95_elapsed_ms": 81049,
+    "avg_tool_calls": 18.75,
+    "avg_final_tokens": 4759,
+    "avg_compaction_ratio": 1.0
+  },
+  "cases": [
+    {
+      "case_id": "nanjing_3d_monday_closure",
+      "category": "initial_plan",
+      "description": "3日游首版规划 + 周一闭馆避让 + 必去点",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 18660,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 1,
+      "thread_id": "10d30a7b5f0e47aa979a2de95683b132",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 10,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 10,
+          "tool_breakdown": {
+            "search_local_pois": 9,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 6421,
+          "final_tokens": 6421,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "suzhou_2d_transit",
+      "category": "initial_plan",
+      "description": "苏州2日游 + 公交地铁模式",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 38188,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 1,
+      "thread_id": "0e40b7e358834e6d840fd93f8ea4301f",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 6,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 6,
+          "tool_breakdown": {
+            "search_local_pois": 5,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 6069,
+          "final_tokens": 6069,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "nanjing_lodging_selection",
+      "category": "hitl_selection",
+      "description": "未定住宿 -> 推荐选店挂起 -> 恢复完成",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 28913,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 1,
+      "thread_id": "b4800da2e07f44f6b474fdc51f27c310",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 29,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "awaiting_selection",
+          "version": 0,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 14,
+          "tool_breakdown": {
+            "search_local_pois": 4,
+            "get_local_poi_details": 1,
+            "get_lodging_catalog": 2,
+            "lookup_poi": 3,
+            "get_poi_details": 4
+          },
+          "raw_tokens": 1584,
+          "final_tokens": 1584,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 15,
+          "tool_breakdown": {
+            "search_local_pois": 4,
+            "get_local_poi_details": 1,
+            "get_lodging_catalog": 2,
+            "lookup_poi": 3,
+            "get_poi_details": 4,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 6292,
+          "final_tokens": 6292,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "nanjing_clarification_resume",
+      "category": "hitl_clarification",
+      "description": "缺少出发日期追问 -> 补充恢复",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 19085,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 1,
+      "thread_id": "5cbaa20541594fed97266d747505ede1",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 9,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "needs_clarification",
+          "version": 0,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 0,
+          "tool_breakdown": {},
+          "raw_tokens": 0,
+          "final_tokens": 0,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 9,
+          "tool_breakdown": {
+            "get_local_poi_details": 8,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 5993,
+          "final_tokens": 5993,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "nanjing_rain_replan",
+      "category": "dynamic_replan",
+      "description": "第2天暴雨改室内 + 锁定第1天",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 37693,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 2,
+      "thread_id": "c90b6bf1f51d45f2915c286196a45de5",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 42,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 10,
+          "tool_breakdown": {
+            "search_local_pois": 3,
+            "get_local_poi_details": 6,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 5969,
+          "final_tokens": 5969,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "replan",
+          "status": "awaiting_confirmation",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 16,
+          "tool_breakdown": {
+            "search_local_pois": 4,
+            "search_nearby": 5,
+            "get_local_poi_details": 4,
+            "get_poi_details": 2,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 3107,
+          "final_tokens": 3107,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "replan",
+          "status": "completed",
+          "version": 2,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 16,
+          "tool_breakdown": {
+            "search_local_pois": 4,
+            "search_nearby": 5,
+            "get_local_poi_details": 4,
+            "get_poi_details": 2,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 3107,
+          "final_tokens": 3107,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "nanjing_closure_replan",
+      "category": "dynamic_replan",
+      "description": "第2天景点闭馆替换 + 锁定第1天",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 37775,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 2,
+      "thread_id": "7e3714d0bd4b48a1ac1a696590b4eaf3",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 2,
+      "tool_calls": 27,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 9,
+          "tool_breakdown": {
+            "get_local_poi_details": 1,
+            "search_local_pois": 3,
+            "lookup_poi": 2,
+            "get_poi_details": 2,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 5941,
+          "final_tokens": 5941,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "replan",
+          "status": "awaiting_confirmation",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 1,
+          "tool_calls": 9,
+          "tool_breakdown": {
+            "search_local_pois": 3,
+            "get_local_poi_details": 2,
+            "search_nearby": 1,
+            "get_poi_details": 2,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 3059,
+          "final_tokens": 3059,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "replan",
+          "status": "completed",
+          "version": 2,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 1,
+          "tool_calls": 9,
+          "tool_breakdown": {
+            "search_local_pois": 3,
+            "get_local_poi_details": 2,
+            "search_nearby": 1,
+            "get_poi_details": 2,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 3059,
+          "final_tokens": 3059,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "nanjing_move_reject_rollback",
+      "category": "hitl_rollback",
+      "description": "跨日移动人工确认拒绝 -> 回滚保留v1",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 28430,
+      "final_status": "cancelled",
+      "last_issues": [
+        {
+          "code": "confirm_cross_day_move",
+          "message": "方案会修改两个日期，是否接受跨日移动？"
+        }
+      ],
+      "version": 1,
+      "thread_id": "e80d3b97d99e4417ac0b2df97b00180b",
+      "repair_rounds": 2,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 9,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 7,
+          "tool_breakdown": {
+            "search_local_pois": 4,
+            "lookup_poi": 1,
+            "get_poi_details": 1,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 5919,
+          "final_tokens": 5919,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "replan",
+          "status": "awaiting_confirmation",
+          "version": 1,
+          "repair_rounds": 1,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 1,
+          "tool_breakdown": {
+            "get_travel_times": 1
+          },
+          "raw_tokens": 3890,
+          "final_tokens": 3890,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "replan",
+          "status": "cancelled",
+          "version": 1,
+          "repair_rounds": 1,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 1,
+          "tool_breakdown": {
+            "get_travel_times": 1
+          },
+          "raw_tokens": 3890,
+          "final_tokens": 3890,
+          "compaction_ratio": 1.0
+        }
+      ]
+    },
+    {
+      "case_id": "cross_session_preference_memory",
+      "category": "memory",
+      "description": "跨会话长期偏好落库与新线程召回",
+      "passed": true,
+      "failures": [],
+      "elapsed_ms": 81049,
+      "final_status": "completed",
+      "last_issues": [],
+      "version": 1,
+      "thread_id": "393b1fc14efb4ab3ac47fa19d9dc96bf",
+      "repair_rounds": 0,
+      "format_failures": 0,
+      "action_rejections": 0,
+      "tool_calls": 18,
+      "turns": [
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 8,
+          "tool_breakdown": {
+            "get_local_poi_details": 3,
+            "search_local_pois": 4,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 5928,
+          "final_tokens": 5928,
+          "compaction_ratio": 1.0
+        },
+        {
+          "run_kind": "plan",
+          "status": "completed",
+          "version": 1,
+          "repair_rounds": 0,
+          "format_failures": 0,
+          "action_rejections": 0,
+          "tool_calls": 10,
+          "tool_breakdown": {
+            "search_local_pois": 5,
+            "get_local_poi_details": 4,
+            "get_travel_times": 1
+          },
+          "raw_tokens": 5914,
+          "final_tokens": 5914,
+          "compaction_ratio": 1.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,25 +1,24 @@
 """Focused checks for specialist delegation and durable lodging selection."""
 
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 
 from fastapi.testclient import TestClient
 
-from backend.app.main import Settings, create_app
+from backend.tests.support.runtime import create_app
 from backend.tests import test_sessions as session_cases
+from backend.tests.pg_test import clean_test_db
 from backend.tests.test_sessions import CLOSURE, PLAN
 
 
 class SpecialistWorkflowTests(unittest.TestCase):
     def test_lodging_selection_survives_restart_and_rejects_invalid_or_consumed_candidates(self):
         for city in ("南京", "苏州"):
-            with self.subTest(city=city), TemporaryDirectory() as directory:
-                settings = Settings(db_path=str(Path(directory) / "checkpoints.sqlite3"))
+            with self.subTest(city=city):
+                settings = clean_test_db()
                 with TestClient(create_app(settings)) as client:
-                    message = client.get("/api/demo").json()["lodging_examples"][city]
+                    message = client.get("/api/examples").json()["lodging_examples"][city]
                     pending = client.post("/api/trips", json={"message": message}).json()
-                    self.assertEqual(pending["workflow_version"], "2")
+                    self.assertEqual(pending["workflow_version"], "5")
                     self.assertEqual(pending["run"]["status"], "awaiting_selection")
                     self.assertIsNone(pending["trip"])
                     self.assertEqual([task["role"] for task in pending["run"]["tasks"]], ["attractions", "lodging"])
@@ -45,7 +44,7 @@ class SpecialistWorkflowTests(unittest.TestCase):
                     self.assertEqual(client.post(path + "/resume", json=body).status_code, 409)
 
     def test_closure_delegates_to_attraction_agent_and_commits_only_the_affected_day(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             original = client.post("/api/trips", json={"message": PLAN}).json()
             path = f"/api/trips/{original['thread_id']}"
             pending = client.post(path + "/replan", json={"expected_version": 1, "message": CLOSURE}).json()
@@ -59,7 +58,7 @@ class SpecialistWorkflowTests(unittest.TestCase):
                 self.assertEqual(result["trip"]["days"][index], original["trip"]["days"][index])
 
     def test_global_budget_ends_before_a_specialist_can_be_started(self):
-        with TestClient(create_app(Settings(db_path=":memory:", agent_step_limit=1))) as client:
+        with TestClient(create_app(clean_test_db(agent_step_limit=1))) as client:
             result = client.post("/api/trips", json={"message": PLAN}).json()
             self.assertEqual(result["run"]["status"], "no_feasible_plan")
             self.assertEqual(result["run"]["issues"][0]["code"], "agent_step_limit")

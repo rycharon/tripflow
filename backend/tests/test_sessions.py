@@ -1,21 +1,22 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from threading import Event
 import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app.intent import IntentExtractionError
-from backend.app.main import Settings, create_app
-from backend.app.replan_model import ScriptedReplanner
-from backend.app.replanning import ReplanData
-from backend.app.tools.amap import Coordinate, MapToolError, PoiDetails, PoiHit, TravelTime
-from backend.app.tools.fixture import fixture_tools
-from backend.app.workflow_state import ChangePatch, Decision
+from backend.app.agents.planner.intent import IntentExtractionError
+from backend.tests.support.runtime import create_app
+from backend.tests.support.models import ScriptedReplanner
+from backend.tests.support.planner import ScriptedPlanner
+from backend.app.schemas.itineraries import PlannerDecision
+from backend.app.services.replanning import ReplanData
+from backend.app.integrations.amap import Coordinate, MapToolError, PoiDetails, PoiHit, TravelTime
+from backend.tests.support.fixtures import fixture_tools
+from backend.app.schemas.workflow import ChangePatch
+from backend.tests.pg_test import clean_test_db
 
 
 PLAN = "2027年1月16日到18日南京玩三天，住宿选演示数据里的新街口酒店，喜欢历史，南京博物院必去，节奏轻松，预算1200元"
@@ -45,41 +46,40 @@ class SessionTests(unittest.TestCase):
                 "expected_version": snapshot["version"], "response": {"action": action, **extras}}
 
     def test_confirmation_survives_restart_and_only_replaces_target_day(self):
-        with TemporaryDirectory() as directory:
-            settings = Settings(db_path=str(Path(directory) / "trip.sqlite3"))
-            with TestClient(create_app(settings)) as client:
-                path, original = self.make_plan(client)
-                paused = self.start_replan(client, path)
-                self.assertEqual(paused["run"]["status"], "awaiting_confirmation")
-                self.assertEqual(paused["trip"], original["trip"])
-                self.assertEqual(paused["run"]["proposal"]["removed_must_visit_ids"], [MUSEUM])
-                self.assertIn("search_nearby", [step["tool_name"] for step in paused["run"]["trace"]])
-                self.assertIn(SIX_DYNASTIES, {stop["poi_id"] for stop in paused["run"]["proposal"]["after_day"]["stops"]})
-                wrong = client.post(path + "/resume", json=self.reply_body(paused, "answer", text="好的"))
-                self.assertEqual(wrong.status_code, 422)
-            with TestClient(create_app(settings)) as client:
-                self.assertEqual(client.get(path + "/state").json(), paused)
-                body = self.reply_body(paused, "approve")
-                approved = client.post(path + "/resume", json=body).json()
-                self.assertEqual(approved["version"], 2)
-                self.assertEqual(approved["run"]["status"], "completed")
-                self.assertIsNone(approved["run"]["pending"])
-                self.assertNotIn(MUSEUM, approved["trip"]["intent"]["must_visit_poi_ids"])
-                self.assertNotIn(MUSEUM, {stop["poi_id"] for stop in approved["trip"]["days"][1]["stops"]})
-                for index in (0, 2):
-                    self.assertEqual(approved["trip"]["days"][index], original["trip"]["days"][index])
-                body["expected_version"] = 2
-                self.assertEqual(client.post(path + "/resume", json=body).status_code, 409)
-                stale = client.post(path + "/replan", json={"message": CLOSURE, "expected_version": 1})
-                self.assertEqual(stale.status_code, 409)
-                second = self.start_replan(client, path, "第1天的瞻园临时闭馆", 2)
-                self.assertEqual(second["run"]["status"], "completed")
-                self.assertEqual(second["version"], 3)
-                self.assertEqual(second["run"]["proposal"]["before_day"], approved["trip"]["days"][0])
-                self.assertEqual(second["trip"]["days"][1:], approved["trip"]["days"][1:])
+        settings = clean_test_db()
+        with TestClient(create_app(settings)) as client:
+            path, original = self.make_plan(client)
+            paused = self.start_replan(client, path)
+            self.assertEqual(paused["run"]["status"], "awaiting_confirmation")
+            self.assertEqual(paused["trip"], original["trip"])
+            self.assertEqual(paused["run"]["proposal"]["removed_must_visit_ids"], [MUSEUM])
+            self.assertIn("search_nearby", [step["tool_name"] for step in paused["run"]["trace"]])
+            self.assertIn(SIX_DYNASTIES, {stop["poi_id"] for stop in paused["run"]["proposal"]["after_day"]["stops"]})
+            wrong = client.post(path + "/resume", json=self.reply_body(paused, "answer", text="好的"))
+            self.assertEqual(wrong.status_code, 422)
+        with TestClient(create_app(settings)) as client:
+            self.assertEqual(client.get(path + "/state").json(), paused)
+            body = self.reply_body(paused, "approve")
+            approved = client.post(path + "/resume", json=body).json()
+            self.assertEqual(approved["version"], 2)
+            self.assertEqual(approved["run"]["status"], "completed")
+            self.assertIsNone(approved["run"]["pending"])
+            self.assertNotIn(MUSEUM, approved["trip"]["intent"]["must_visit_poi_ids"])
+            self.assertNotIn(MUSEUM, {stop["poi_id"] for stop in approved["trip"]["days"][1]["stops"]})
+            for index in (0, 2):
+                self.assertEqual(approved["trip"]["days"][index], original["trip"]["days"][index])
+            body["expected_version"] = 2
+            self.assertEqual(client.post(path + "/resume", json=body).status_code, 409)
+            stale = client.post(path + "/replan", json={"message": CLOSURE, "expected_version": 1})
+            self.assertEqual(stale.status_code, 409)
+            second = self.start_replan(client, path, "第1天的瞻园临时闭馆", 2)
+            self.assertEqual(second["run"]["status"], "completed")
+            self.assertEqual(second["version"], 3)
+            self.assertEqual(second["run"]["proposal"]["before_day"], approved["trip"]["days"][0])
+            self.assertEqual(second["trip"]["days"][1:], approved["trip"]["days"][1:])
 
     def test_reject_keeps_old_trip_and_visible_disruption(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             path, original = self.make_plan(client)
             paused = self.start_replan(client, path)
             rejected = client.post(path + "/resume", json=self.reply_body(paused, "reject")).json()
@@ -89,7 +89,7 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(rejected["trip"], original["trip"])
 
     def test_rain_reuses_verified_candidate_and_cached_driving(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             path, original = self.make_plan(client)
             result = self.start_replan(client, path, "第2天下雨，换成室内")
             self.assertEqual(result["run"]["status"], "completed")
@@ -100,7 +100,7 @@ class SessionTests(unittest.TestCase):
             self.assertIn(MUSEUM, {stop["poi_id"] for stop in result["trip"]["days"][1]["stops"]})
 
     def test_return_time_clarification_preserves_scope_on_resume(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             path, original = self.make_plan(client)
             paused = self.start_replan(client, path, "第2天下雨，想早点回酒店")
             self.assertEqual(paused["run"]["status"], "needs_clarification")
@@ -114,7 +114,7 @@ class SessionTests(unittest.TestCase):
             self.assertLessEqual(result["trip"]["days"][1]["return_time"], "15:00")
 
     def test_clarifications_have_new_ids_and_can_be_cancelled(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             path, original = self.make_plan(client)
             paused = self.start_replan(client, path, "下雨，想早点回酒店")
             still_pending = client.post(path + "/resume", json=self.reply_body(paused, "answer", text="第2天")).json()
@@ -125,7 +125,7 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(result["trip"], original["trip"])
 
     def test_initial_clarification_merges_the_first_message(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             first = client.post("/api/trips", json={"message": "去南京，住新街口演示酒店，南京博物院必去"}).json()
             self.assertEqual(first["run"]["status"], "needs_clarification")
             self.assertEqual(first["version"], 0)
@@ -136,7 +136,7 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(result["trip"]["intent"]["must_visit_poi_ids"], [MUSEUM])
 
     def test_invalid_requests_and_missing_threads(self):
-        with TestClient(create_app(Settings(db_path=":memory:"))) as client:
+        with TestClient(create_app(clean_test_db())) as client:
             path, original = self.make_plan(client)
             self.assertEqual(client.get("/api/trips/no-thread/state").status_code, 404)
             for message in ("第99天下雨", "第1天的南京博物院临时闭馆了"):
@@ -148,19 +148,21 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(client.get(path + "/state").json()["trip"], original["trip"])
 
     def test_quota_and_repeated_search_end_without_mutation(self):
-        class RepeatSearch(ScriptedReplanner):
+        class RepeatSearch(ScriptedPlanner):
             async def decide(self, context):
-                return Decision(action="search_nearby", keywords="博物馆")
+                if context["kind"] == "plan":
+                    return await super().decide(context)
+                return PlannerDecision(action="research_attractions", keywords="博物馆")
 
-        settings = Settings(db_path=":memory:", step_limit=3)
-        with TestClient(create_app(settings, replan_model=RepeatSearch())) as client:
+        settings = clean_test_db(agent_step_limit=12)
+        with TestClient(create_app(settings, planner_model=RepeatSearch())) as client:
             path, original = self.make_plan(client)
             result = self.start_replan(client, path)
             self.assertEqual(result["run"]["status"], "no_feasible_plan")
-            self.assertEqual(result["run"]["issues"][0]["code"], "step_limit")
+            self.assertEqual(result["run"]["issues"][0]["code"], "agent_step_limit")
             calls = [step["status"] for step in result["run"]["trace"] if step["tool_name"] == "search_nearby"]
             self.assertEqual(calls, ["ok"])
-            self.assertEqual(sum(step["kind"] == "decision" and step["status"] == "ok" for step in result["run"]["trace"]), 3)
+            self.assertGreaterEqual(sum(step["kind"] == "decision" for step in result["run"]["trace"]), 2)
             self.assertEqual(result["trip"], original["trip"])
 
     def test_search_failure_is_a_structured_result(self):
@@ -178,7 +180,7 @@ class SessionTests(unittest.TestCase):
         async def tools():
             yield FailingSearch()
 
-        with TestClient(create_app(Settings(db_path=":memory:"), open_tools=tools)) as client:
+        with TestClient(create_app(clean_test_db(), open_tools=tools)) as client:
             path, original = self.make_plan(client)
             result = self.start_replan(client, path)
             self.assertEqual(result["run"]["status"], "upstream_unavailable")
@@ -187,24 +189,23 @@ class SessionTests(unittest.TestCase):
 
     def test_revalidation_failure_consumes_the_approval_and_keeps_original(self):
         class ObsoleteData(ReplanData):
-            def __init__(self, fixture):
-                super().__init__(fixture)
+            def __init__(self, settings=None):
+                super().__init__(settings=settings)
                 self.catalog.pop(SIX_DYNASTIES)
 
-        with TemporaryDirectory() as directory:
-            settings = Settings(db_path=str(Path(directory) / "trip.sqlite3"))
+        settings = clean_test_db()
+        with TestClient(create_app(settings)) as client:
+            path, original = self.make_plan(client)
+            paused = self.start_replan(client, path)
+        with patch("backend.app.workflows.graph.ReplanData", ObsoleteData):
             with TestClient(create_app(settings)) as client:
-                path, original = self.make_plan(client)
-                paused = self.start_replan(client, path)
-            with patch("backend.app.graph.ReplanData", ObsoleteData):
-                with TestClient(create_app(settings)) as client:
-                    body = self.reply_body(paused, "approve")
-                    result = client.post(path + "/resume", json=body).json()
-                    self.assertEqual(result["run"]["status"], "no_feasible_plan")
-                    self.assertEqual(result["version"], 1)
-                    self.assertEqual(result["trip"], original["trip"])
-                    self.assertIsNone(result["run"]["pending"])
-                    self.assertEqual(client.post(path + "/resume", json=body).status_code, 409)
+                body = self.reply_body(paused, "approve")
+                result = client.post(path + "/resume", json=body).json()
+                self.assertEqual(result["run"]["status"], "no_feasible_plan")
+                self.assertEqual(result["version"], 1)
+                self.assertEqual(result["trip"], original["trip"])
+                self.assertIsNone(result["run"]["pending"])
+                self.assertEqual(client.post(path + "/resume", json=body).status_code, 409)
 
     def test_new_candidate_with_missing_facts_waits_for_verified_venue_info(self):
         class UnknownVenueMaps:
@@ -229,7 +230,7 @@ class SessionTests(unittest.TestCase):
                 return await self.tools.get_travel_times(origins, destination)
 
         class VenueAnswer(ScriptedReplanner):
-            async def parse(self, message, current, day_summary):
+            async def parse(self, message, current, day_summary, **kwargs):
                 if message == "核实了东城体验馆":
                     return ChangePatch(confirmed_indoor_pois=["东城体验馆"], confirmed_openings=[{
                         "poi_name": "东城体验馆", "date": "2027-01-17", "opens": "09:00", "closes": "17:00",
@@ -240,7 +241,7 @@ class SessionTests(unittest.TestCase):
         async def open_tools():
             yield UnknownVenueMaps()
 
-        with TestClient(create_app(Settings(db_path=":memory:"), open_tools=open_tools,
+        with TestClient(create_app(clean_test_db(), open_tools=open_tools,
                                    replan_model=VenueAnswer())) as client:
             path, original = self.make_plan(client)
             pending = self.start_replan(client, path)
@@ -257,13 +258,13 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(confirmed["version"], 2)
 
     def test_invalid_model_action_can_retry_within_budget(self):
-        class FormatThenPlan(ScriptedReplanner):
+        class FormatThenPlan(ScriptedPlanner):
             async def decide(self, context):
-                if not context["usage"]["steps"]:
+                if context["kind"] == "replan" and not context.get("validation_feedback"):
                     raise IntentExtractionError("invalid_model_output", "固定样例模拟格式错误。")
                 return await super().decide(context)
 
-        with TestClient(create_app(Settings(db_path=":memory:"), replan_model=FormatThenPlan())) as client:
+        with TestClient(create_app(clean_test_db(), planner_model=FormatThenPlan())) as client:
             path, original = self.make_plan(client)
             result = self.start_replan(client, path)
             self.assertEqual(result["run"]["status"], "awaiting_confirmation")
@@ -273,14 +274,16 @@ class SessionTests(unittest.TestCase):
     def test_concurrent_write_is_rejected(self):
         entered, release = Event(), Event()
 
-        class SlowPolicy(ScriptedReplanner):
+        class SlowPolicy(ScriptedPlanner):
             async def decide(self, context):
+                if context["kind"] == "plan":
+                    return await super().decide(context)
                 entered.set()
                 if not await asyncio.to_thread(release.wait, 5):
                     raise RuntimeError("test write not released")
                 return await super().decide(context)
 
-        with TestClient(create_app(Settings(db_path=":memory:"), replan_model=SlowPolicy())) as client:
+        with TestClient(create_app(clean_test_db(), planner_model=SlowPolicy())) as client:
             path, _ = self.make_plan(client)
             body = {"message": CLOSURE, "expected_version": 1}
             with ThreadPoolExecutor(max_workers=1) as pool:

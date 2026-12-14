@@ -2,12 +2,13 @@ from datetime import date
 from decimal import Decimal
 import unittest
 
-from backend.app.intent import ScriptedExtractor
-from backend.app.planner import DayProblem, Visit, solve_day
-from backend.app.planning import TripPlanner, merge_draft, summarize_budget
-from backend.app.state import CatalogPoi, DayConstraints, OpenHours, TripDraft
-from backend.app.tools.amap import Coordinate, PoiDetails, PoiHit, TravelTime
-from backend.app.tools.fixture import fixture_tools, load_data
+from backend.tests.support.models import ScriptedExtractor
+from backend.tests.support.baseline_scheduling import DayProblem, Visit, solve_day
+from backend.tests.support.baseline_planning import TripPlanner
+from backend.app.services.planning import merge_draft, summarize_budget
+from backend.app.schemas.trips import CatalogPoi, DayConstraints, OpenHours, TripDraft
+from backend.app.integrations.amap import Coordinate, PoiDetails, PoiHit, TravelTime
+from backend.tests.support.fixtures import fixture_tools, load_city_catalog
 
 
 DAY = date(2027, 1, 17)
@@ -148,7 +149,7 @@ class PlannerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_required_stops_exceeding_daily_capacity_report_no_solution(self):
         planner = TripPlanner(fixture_tools())
-        names = [poi["name"] for poi in load_data("nanjing_pois.json")["pois"]]
+        names = [poi["name"] for poi in load_city_catalog("南京")["pois"]]
         result = await planner.plan(request(days=2, must_visit_names=names))
         self.assertEqual(result.status, "no_feasible_plan")
         self.assertEqual(result.issues[0].code, "required_capacity")

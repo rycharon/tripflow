@@ -1,8 +1,8 @@
 import unittest
 from datetime import date, timedelta
 
-from backend.app.tools.amap import MapToolError, MapTools, decode_tool_result
-from backend.app.tools.fixture import fixture_tools, load_data
+from backend.app.integrations.amap import MapToolError, MapTools, decode_tool_result
+from backend.tests.support.fixtures import fixture_tools, load_city_catalog, load_city_fixture
 
 MUSEUM = "B001907TGR"
 SIX_DYNASTIES = "B0019135C5"
@@ -37,7 +37,7 @@ class MapToolTests(unittest.IsolatedAsyncioTestCase):
         six = await tools.get_poi_details(SIX_DYNASTIES)
         forward = await tools.get_travel_times({MUSEUM: museum.coordinate}, six.coordinate)
         reverse = await tools.get_travel_times({SIX_DYNASTIES: six.coordinate}, museum.coordinate)
-        sample = load_data("nanjing_fixture.json")["driving_edges"]
+        sample = load_city_fixture("南京")["driving_edges"]
         self.assertEqual(forward[MUSEUM].duration_s, sample[MUSEUM][SIX_DYNASTIES]["duration_s"])
         self.assertEqual(reverse[SIX_DYNASTIES].duration_s, sample[SIX_DYNASTIES][MUSEUM]["duration_s"])
         self.assertNotEqual(forward[MUSEUM].duration_s, reverse[SIX_DYNASTIES].duration_s)
@@ -82,8 +82,8 @@ class PhaseZeroDataTests(unittest.TestCase):
         self.assertEqual(decode_tool_result("maps_text_search", payload), {"pois": []})
 
     def test_three_day_example_locks_the_required_poi_to_day_two(self):
-        fixture = load_data("nanjing_fixture.json")
-        catalog = {poi["poi_id"]: poi for poi in load_data("nanjing_pois.json")["pois"]}
+        fixture = load_city_fixture("南京")
+        catalog = {poi["poi_id"]: poi for poi in load_city_catalog("南京")["pois"]}
         self.assertEqual(len(catalog), 11)
         start = date.fromisoformat(fixture["start_date"])
         poi_id = fixture["must_visit_poi_id"]
@@ -101,9 +101,9 @@ class PhaseZeroDataTests(unittest.TestCase):
         self.assertEqual(fixture["closure_example"]["affected_day"], days[0])
 
     def test_catalog_sources_and_fixture_matrix_are_complete(self):
-        pois = load_data("nanjing_pois.json")["pois"]
+        pois = load_city_catalog("南京")["pois"]
         self.assertTrue(all(poi["opening"]["source_url"].startswith("https://") for poi in pois))
-        sample = load_data("nanjing_fixture.json")
+        sample = load_city_fixture("南京")
         node_ids = set(sample["candidate_ids"]) | {sample["lodging"]["poi_id"]}
         self.assertEqual(set(sample["driving_edges"]), node_ids)
         for origin_id, row in sample["driving_edges"].items():

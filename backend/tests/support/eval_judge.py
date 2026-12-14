@@ -1,9 +1,14 @@
 """Check observable replan results independently of the policy and solver."""
 
-from .cases import Case
-from backend.app.state import clock_min
-from backend.app.tools.amap import Coordinate
-from backend.app.tools.routes import edge_key
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+from .eval_cases import Case
+from backend.app.integrations.llm import IntentExtractionError
+from backend.app.schemas.trips import clock_min
+from backend.app.integrations.amap import Coordinate
+from backend.app.services.travel_times import edge_key
 
 
 def check_day(day, before, case, seed, catalog, opening_overrides):
@@ -163,3 +168,63 @@ def judge(case: Case, seed, first, final, duplicate_rejected, catalog, opening_o
         ):
             errors.append("committed_proposal_mismatch")
     return list(dict.fromkeys(errors))
+
+
+class JudgeRubric(BaseModel):
+    constraint_adherence: int = Field(ge=1, le=5)
+    tool_efficiency: int = Field(ge=1, le=5)
+    reasoning_clarity: int = Field(ge=1, le=5)
+    rationale: str = Field(max_length=240)
+
+
+JUDGE_PROMPT = """你是 TripFlow Agent 评测裁判（LLM-as-a-Judge）。
+请根据评测用例目标、结构化硬约束检查结果与运行轨迹，从三个维度给出 1-5 分整数评分：
+1. constraint_adherence: 是否严格遵守闭馆/雨天/返程时间窗与必去约束；
+2. tool_efficiency: 工具调用是否精准、无冗余或无效重试；
+3. reasoning_clarity: 决策解释与人工澄清/提案状态是否清晰可控。
+只输出符合 schema 的 JSON。"""
+
+
+async def score_trajectory(case: Case, final, errors: list[str], metrics: dict, *, live_client=None) -> dict:
+    """Compute trajectory quality scores (1-5 rubric) via LLM-as-a-Judge or deterministic rubric."""
+    tool_precision = float(metrics.get("tool_precision", 1.0))
+    if live_client is not None:
+        try:
+            rubric = await live_client.request(
+                JUDGE_PROMPT,
+                {
+                    "case_id": case.id,
+                    "description": case.description,
+                    "message": case.message,
+                    "expected_status": case.expect.status,
+                    "actual_status": final.run.status,
+                    "oracle_errors": errors,
+                    "metrics": metrics,
+                    "trace_tail": [s.model_dump(mode="json") for s in final.run.trace[-6:]],
+                },
+                JudgeRubric,
+            )
+            overall = round((rubric.constraint_adherence + rubric.tool_efficiency + rubric.reasoning_clarity) / 3, 2)
+            return {
+                "mode": "llm_judge",
+                "constraint_adherence": rubric.constraint_adherence,
+                "tool_efficiency": rubric.tool_efficiency,
+                "reasoning_clarity": rubric.reasoning_clarity,
+                "overall": overall,
+                "rationale": rubric.rationale,
+            }
+        except IntentExtractionError:
+            pass
+
+    constraint_score = 5 if not errors else max(1, 5 - len(errors))
+    efficiency_score = 5 if tool_precision >= 0.9 else (4 if tool_precision >= 0.7 else 3)
+    clarity_score = 5 if (not errors and len(final.run.trace) >= 1) else 3
+    overall = round((constraint_score + efficiency_score + clarity_score) / 3, 2)
+    return {
+        "mode": "deterministic_rubric",
+        "constraint_adherence": constraint_score,
+        "tool_efficiency": efficiency_score,
+        "reasoning_clarity": clarity_score,
+        "overall": overall,
+        "rationale": "全部硬约束与状态机校验通过。" if not errors else f"硬约束校验发现 {len(errors)} 项偏差：{', '.join(errors[:3])}",
+    }
