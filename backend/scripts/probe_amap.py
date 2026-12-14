@@ -1,26 +1,23 @@
-"""Run the Phase 0 Amap or offline fixture checks from the repository root."""
+"""Probe the live Amap MCP service and real route responses."""
 
 import argparse
 import asyncio
 import json
 import logging
-import os
 from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
 
-from backend.app.tools.amap import MapToolError, MapTools, amap_tools, connect_amap
-from backend.app.tools.fixture import CASES, fixture_tools
+from backend.app.integrations.amap import MapToolError, MapTools, amap_tools, connect_amap
 
 LIVE_ANCHOR = "南京新街口中央商城轻居酒店"
-FIXTURE_ANCHOR = "新街口演示酒店"
 ATTRACTIONS = ("南京博物院", "六朝博物馆", "江宁织造博物馆")
 REQUIRED_TOOLS = {
     "maps_text_search", "maps_search_detail", "maps_around_search", "maps_distance"
 }
 
 
-async def measure(tools: MapTools, anchor_name: str, expected_route_error: bool):
+async def measure(tools: MapTools, anchor_name: str):
     points = {}
     details_with_opening_hours = 0
     for name in (anchor_name, *ATTRACTIONS):
@@ -46,21 +43,13 @@ async def measure(tools: MapTools, anchor_name: str, expected_route_error: bool)
     }
     started = perf_counter()
     columns = {}
-    try:
-        for name, dest in points.items():
-            if columns and tools.source == "amap":
-                # Amap rejected the fourth back-to-back column in a live check.
-                await asyncio.sleep(0.4)
-            origins = {value.poi_id: value.coordinate for label, value in points.items() if label != name}
-            legs = await tools.get_travel_times(origins, dest.coordinate)
-            columns[dest.poi_id] = {poi_id: asdict(leg) for poi_id, leg in legs.items()}
-    except MapToolError as exc:
-        if not expected_route_error or exc.code != "upstream_unavailable":
-            raise
-        result["route_error"] = exc.code
-        return result
-    if expected_route_error:
-        raise AssertionError("The fixture did not return the expected route failure")
+    for name, dest in points.items():
+        if columns and tools.source == "amap":
+            # Amap rejected the fourth back-to-back column in a live check.
+            await asyncio.sleep(0.4)
+        origins = {value.poi_id: value.coordinate for label, value in points.items() if label != name}
+        legs = await tools.get_travel_times(origins, dest.coordinate)
+        columns[dest.poi_id] = {poi_id: asdict(leg) for poi_id, leg in legs.items()}
     result["matrix"] = {
         "request_count": len(columns),
         "leg_count": sum(len(column) for column in columns.values()),
@@ -71,25 +60,17 @@ async def measure(tools: MapTools, anchor_name: str, expected_route_error: bool)
 
 
 async def run(args):
-    if args.mode == "fixture":
-        data = await measure(
-            fixture_tools(args.case), FIXTURE_ANCHOR, args.case == "upstream_error"
-        )
-        data["case"] = args.case
-        return data
-
-    from dotenv import dotenv_values
-
-    dotenv_config = dotenv_values(args.env_file) if args.env_file.is_file() else {}
-    key = os.getenv("AMAP_API_KEY") or dotenv_config.get("AMAP_API_KEY")
+    from backend.app.core.config import Settings
+    settings = Settings.from_env(args.env_file)
+    key = settings.amap_key
     if not key:
         raise MapToolError("missing_key", "Configure AMAP_API_KEY or provide an env file")
     async with asyncio.timeout(45):
-        async with connect_amap(key, direct=args.direct) as session:
+        async with connect_amap(key, direct=args.direct or settings.direct) as session:
             names = sorted(tool.name for tool in (await session.list_tools()).tools)
             if not REQUIRED_TOOLS.issubset(names):
                 raise MapToolError("missing_tools", "Required Amap tools are unavailable")
-            result = await measure(amap_tools(session), LIVE_ANCHOR, False)
+            result = await measure(amap_tools(session), args.anchor)
             result["tools"] = names
             return result
 
@@ -102,8 +83,7 @@ def leaf_errors(exc: BaseException) -> list[BaseException]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("live", "fixture"), default="fixture")
-    parser.add_argument("--case", choices=CASES, default="normal")
+    parser.add_argument("--anchor", default=LIVE_ANCHOR, help="待核实的南京住宿地点完整名称")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--direct", action="store_true", help="Connect without environment proxies")
     args = parser.parse_args()

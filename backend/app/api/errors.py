@@ -1,4 +1,7 @@
-"""Consistent public error responses for all application routes."""
+"""Consistent public error responses for all application routes.
+
+将 ApiError、FastAPI 请求参数校验异常与未捕获内部异常统一映射为 `{"error": {"code", "message"}}`。
+"""
 
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse

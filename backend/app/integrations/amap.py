@@ -1,4 +1,8 @@
-"""Normalize the Amap MCP responses used by planning and replanning."""
+"""Normalize the Amap MCP responses used by planning and replanning.
+
+高德地图 MCP 适配层：把 `maps_text_search`、`maps_around_search`、`maps_search_detail`、
+`maps_distance` 及步行/公交规划工具的原始返回校验并归一化为 `PoiHit`、`PoiDetails`、`TravelTime`。
+"""
 
 import asyncio
 import json
@@ -20,7 +24,10 @@ ToolCall = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
 
 
 class MapTools:
-    """Expose the same tool contract for live Amap calls and fixed responses."""
+    """Expose the same tool contract for live Amap calls and fixed responses.
+
+    业务层与各 Agent 只依赖此统一协议，不感知底层究竟是高德 MCP 还是 MySQL 离线样例。
+    """
 
     def __init__(self, call_tool: ToolCall, source: str):
         self._call_tool = call_tool
@@ -72,7 +79,10 @@ class MapTools:
         self, origins: Mapping[str, Coordinate], destination: Coordinate, *,
         mode: TransportMode = "driving", city: str = "南京",
     ) -> dict[str, TravelTime]:
-        """Return directed durations keyed by the caller's origin IDs."""
+        """Return directed durations keyed by the caller's origin IDs.
+
+        驾车使用批量矩阵接口 `maps_distance`，步行与公交地铁按单路段逐条查询。
+        """
         if not origins:
             return {}
         if mode != "driving":

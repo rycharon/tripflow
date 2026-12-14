@@ -1,4 +1,8 @@
-"""Tasks and evidence exchanged by the planner and its specialists."""
+"""Tasks and evidence exchanged by the planner and its specialists.
+
+定义主 Agent（规划师）与专职子 Agent（景点调查、住宿推荐）之间的任务下发、
+候选证据回传以及用户住宿选择提交的数据契约。
+"""
 
 from datetime import date
 from typing import Literal
@@ -7,12 +11,16 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Evidence(BaseModel):
+    """单条资料来源凭证（来源 URL/标识、核对日期与核验字段列表）。"""
+
     source: str
     checked_on: date | None = None
     fields: list[str] = Field(default_factory=list)
 
 
 class SpecialistTask(BaseModel):
+    """主 Agent 派发给专职 Agent 的单次调查任务边界与步数预算。"""
+
     model_config = ConfigDict(extra="forbid")
     task_id: str
     parent_task_id: str
@@ -25,6 +33,8 @@ class SpecialistTask(BaseModel):
 
 
 class CandidateEvidence(BaseModel):
+    """专职 Agent 调研后返回的结构化候选（含坐标、证据与待核实缺项）。"""
+
     poi_id: str
     name: str
     lng: float = Field(ge=-180, le=180)
@@ -39,6 +49,8 @@ class CandidateEvidence(BaseModel):
 
 
 class ResearchStep(BaseModel):
+    """子 Agent 内部单步决策或工具调用的追踪记录。"""
+
     action: str
     summary: str
     tool_name: str | None = None
@@ -47,6 +59,8 @@ class ResearchStep(BaseModel):
 
 
 class SpecialistResult(BaseModel):
+    """专职 Agent 结束子图后交回主图的完整结果与内部检索缓存。"""
+
     task_id: str
     role: Literal["attractions", "lodging"] | None = None
     purpose: str = ""
@@ -60,6 +74,8 @@ class SpecialistResult(BaseModel):
 
 
 class LodgingSelection(BaseModel):
+    """用户在前端选中推荐住宿后通过 resume 提交的选择动作载荷。"""
+
     model_config = ConfigDict(extra="forbid")
     action: Literal["select"]
     candidate_id: str = Field(min_length=1)

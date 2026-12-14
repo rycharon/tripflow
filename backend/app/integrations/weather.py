@@ -1,4 +1,7 @@
-"""Retrieve and normalize Amap forecasts without changing itinerary state."""
+"""Retrieve and normalize Amap forecasts without changing itinerary state.
+
+调用高德天气预报 Web API 并做严格字段校验，将逐日白天/夜间天气映射为 `{日期: (白天, 夜间)}` 字典。
+"""
 
 import httpx2
 
@@ -7,6 +10,7 @@ WEATHER_URL = "https://restapi.amap.com/v3/weather/weatherInfo"
 
 
 async def amap_forecast(city: str, key: str, direct: bool):
+    """查询指定受支持城市的未来预报，返回 `(发布时间, 日期天气映射)`。"""
     code = CODES.get(city.removesuffix("市"))
     if code is None:
         raise ValueError("Unknown city")

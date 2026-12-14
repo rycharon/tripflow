@@ -1,16 +1,14 @@
-"""Publish TripFlow sessions as an AG-UI event stream on the local backend."""
+"""Publish TripFlow sessions via AG-UI backed directly by LangGraph astream."""
 
 import json
 from typing import Any, Literal
-from uuid import uuid4
 
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from backend.app.core.errors import ApiError
-from backend.app.schemas.contracts import OperationCommand
-from backend.app.services.operations import reply_text
+from backend.app.services.sessions import reply_text
 
 router = APIRouter(prefix="/api", tags=["AG-UI"])
 
@@ -29,51 +27,55 @@ class AgentRun(BaseModel):
 
 class Operation(BaseModel):
     action: Literal["create", "replan", "resume", "get"] = "create"
+    user_id: str | None = Field(default=None, min_length=1, max_length=64)
     expected_version: int | None = Field(default=None, strict=True, ge=0)
     run_id: str | None = None
     request_id: str | None = None
     response: dict[str, Any] | None = None
-    operation_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
-def event(kind: str, **fields):
+def event(kind: str, **fields) -> str:
     return "data: " + json.dumps({"type": kind, **fields}, ensure_ascii=False) + "\n\n"
 
 
-def user_message(body: AgentRun):
+def user_message(body: AgentRun) -> str:
     for message in reversed(body.messages):
         if message.role == "user":
             content = message.content
             if isinstance(content, str):
                 return content
             if isinstance(content, list):
-                return "".join(item.get("text", "") for item in content
-                               if item.get("type") == "text" and isinstance(item.get("text"), str))
+                return "".join(
+                    item.get("text", "") for item in content
+                    if item.get("type") == "text" and isinstance(item.get("text"), str)
+                )
     return ""
 
 
 @router.post("/agui")
 async def agui_run(body: AgentRun, request: Request):
-    operations = request.app.state.operations
+    sessions = request.app.state.sessions
     prepared_error = None
     snapshot = None
-    record = None
+    stream_iter = None
     thread_id, run_id = body.threadId, body.runId
-    # Reserve durable identities before the first event can reach the browser.
+
     try:
         operation = Operation.model_validate(body.forwardedProps)
         if operation.action == "get":
-            snapshot = await operations.read_snapshot(body.threadId)
+            snapshot = await sessions.get(body.threadId)
             thread_id, run_id = snapshot.thread_id, snapshot.run.run_id
         else:
-            command = OperationCommand(
-                action=operation.action, thread_id=None if operation.action == "create" else body.threadId,
-                message=user_message(body) if operation.action != "resume" else None,
-                expected_version=operation.expected_version, run_id=operation.run_id,
-                request_id=operation.request_id, response=operation.response,
+            thread_id, run_id, stream_iter = await sessions.run_stream(
+                operation.action,
+                thread_id=None if operation.action == "create" else body.threadId,
+                message=user_message(body) if operation.action != "resume" else "",
+                user_id=(operation.user_id.strip() if operation.user_id and operation.user_id.strip() else "default"),
+                expected_version=operation.expected_version,
+                run_id=operation.run_id,
+                request_id=operation.request_id,
+                response=operation.response,
             )
-            record = await operations.start(command, operation.operation_id or body.runId)
-            thread_id, run_id = record["thread_id"], record["run_id"]
     except (ValidationError, ApiError) as error:
         prepared_error = error
 
@@ -82,22 +84,43 @@ async def agui_run(body: AgentRun, request: Request):
         try:
             if prepared_error:
                 raise prepared_error
-            result = await operations.wait(record["operation_id"]) if record else snapshot
+            final_snapshot = snapshot
+            if stream_iter is not None:
+                async for kind, payload in stream_iter:
+                    if kind == "event":
+                        mode, chunk = payload
+                        if mode == "custom" and isinstance(chunk, dict):
+                            yield event("CUSTOM", name="tripflow.trace", value=chunk)
+                        elif mode == "updates" and isinstance(chunk, dict):
+                            for node_name in chunk:
+                                yield event(
+                                    "CUSTOM",
+                                    name="tripflow.node",
+                                    value={"node": node_name, "thread_id": thread_id, "run_id": run_id},
+                                )
+                    elif kind == "snapshot":
+                        final_snapshot = payload
+            if final_snapshot is None:
+                raise ApiError(500, "INTERNAL_ERROR", "工作流未返回有效状态。")
         except ValidationError:
             yield event("RUN_ERROR", message="AG-UI 请求缺少参数或参数无效。", code="VALIDATION_ERROR")
             return
-        except Exception as error:
-            if isinstance(error, ApiError):
-                yield event("RUN_ERROR", message=str(error), code=error.code)
-            else:
-                yield event("RUN_ERROR", message="AG-UI 会话暂不可用。", code="INTERNAL_ERROR")
+        except ApiError as error:
+            yield event("RUN_ERROR", message=str(error), code=error.code)
             return
-        yield event("STATE_SNAPSHOT", snapshot=result.model_dump(mode="json"))
-        message_id = uuid4().hex
+        except Exception:
+            yield event("RUN_ERROR", message="AG-UI 会话暂不可用。", code="INTERNAL_ERROR")
+            return
+
+        yield event("STATE_SNAPSHOT", snapshot=final_snapshot.model_dump(mode="json"))
+        message_id = f"{run_id}:assistant"
         yield event("TEXT_MESSAGE_START", messageId=message_id, role="assistant")
-        yield event("TEXT_MESSAGE_CONTENT", messageId=message_id, delta=reply_text(result))
+        yield event("TEXT_MESSAGE_CONTENT", messageId=message_id, delta=reply_text(final_snapshot))
         yield event("TEXT_MESSAGE_END", messageId=message_id)
         yield event("RUN_FINISHED", threadId=thread_id, runId=run_id)
 
-    return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )

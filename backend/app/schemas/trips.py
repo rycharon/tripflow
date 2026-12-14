@@ -1,4 +1,8 @@
-"""Typed inputs and results for the initial itinerary workflow."""
+"""Typed inputs and results for the initial itinerary workflow.
+
+定义旅游规划领域的全部核心数据结构：时间窗、POI 资料、需求草稿（TripDraft）、
+最终确认意图（TripIntent）、单日停靠点与时间线（DayPlan）及预算汇总。
+"""
 
 from datetime import date
 from decimal import Decimal
@@ -19,6 +23,7 @@ SUPPORTED_CITIES: tuple[City, ...] = ("南京", "苏州")
 
 
 def normalize_city(value: str | None) -> City | None:
+    """将用户输入或高德返回的“南京市/苏州市”归一化为受支持的标准城市名。"""
     if value is None:
         return None
     name = value.strip().removesuffix("市")
@@ -26,6 +31,7 @@ def normalize_city(value: str | None) -> City | None:
 
 
 def clock_min(value: str) -> int:
+    """将 `HH:mm`（支持 `24:00`）转换为自零点起的分钟数，便于时间窗计算。"""
     if len(value) == 5 and value[2] == ":" and value[:2].isdigit() and value[3:].isdigit():
         hour, minute = int(value[:2]), int(value[3:])
         if (0 <= hour < 24 and 0 <= minute < 60) or (hour == 24 and minute == 0):
@@ -34,6 +40,7 @@ def clock_min(value: str) -> int:
 
 
 def clock_text(minutes: int) -> str:
+    """将分钟数格式化回 `HH:mm` 字符串。"""
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
@@ -62,6 +69,7 @@ class WeeklyHours(OpenHours):
     season: Season | None = None
 
     def applies(self, today: date) -> bool:
+        """判断当前分季节/星期开放规则是否适用于指定日期（支持跨年冬季区间如 11-01 至 02-29）。"""
         if today.isoweekday() not in self.days:
             return False
         if self.season is None:
@@ -70,6 +78,7 @@ class WeeklyHours(OpenHours):
         month_day = today.strftime("%m-%d")
         if start <= end:
             return start <= month_day <= end
+        # 跨年季节区间（例如 10-15 到次年 02-29）
         return month_day >= start or month_day <= end
 
 

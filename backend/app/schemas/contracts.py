@@ -1,11 +1,18 @@
-"""Versioned transport contracts shared by REST, AG-UI and the workbench."""
+"""Transport contracts shared by REST, AG-UI and the React workbench."""
 
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class OperationCommand(BaseModel):
+class ConversationMessage(BaseModel):
+    id: str
+    seq: int = 0
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class SessionCommand(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal["create", "replan", "resume"]
     thread_id: str | None = None
@@ -14,29 +21,3 @@ class OperationCommand(BaseModel):
     run_id: str | None = None
     request_id: str | None = None
     response: dict[str, Any] | None = None
-
-
-class ConversationMessage(BaseModel):
-    id: str
-    role: Literal["user", "assistant"]
-    content: str
-
-
-class RunEvent(BaseModel):
-    event_id: str
-    operation_id: str
-    thread_id: str
-    run_id: str
-    event_seq: int
-    state_revision: int
-    type: str
-
-
-class OperationView(BaseModel):
-    operation_id: str
-    thread_id: str
-    run_id: str
-    status: Literal["queued", "running", "interrupted", "completed", "failed"]
-    snapshot: dict[str, Any] | None = None
-    error: dict[str, Any] | None = None
-    can_recover: bool = False

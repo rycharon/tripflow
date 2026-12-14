@@ -1,18 +1,15 @@
-"""Open a configured map provider for one workflow operation."""
+"""Open the live Amap MCP provider; upstream failures never fall back to simulated data."""
 
 import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from backend.app.integrations.amap import MapToolError, amap_tools, connect_amap
-from backend.app.integrations.fixture import fixture_tools
 
 
 def maps_for(settings):
+    """生成绑定当前配置的数据源工厂函数 `open_tools()`。"""
     @asynccontextmanager
     async def open_tools():
-        if settings.data_mode == "fixture":
-            yield fixture_tools()
-            return
         failure = None
         async with AsyncExitStack() as stack:
             try:

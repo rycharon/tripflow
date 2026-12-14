@@ -1,4 +1,7 @@
-"""Serve the built React workbench and legacy entry links."""
+"""Serve the built React workbench and legacy entry links.
+
+托管 React 构建产物入口 `/`（frontend/dist/index.html），并将旧版 `/copilot?trip=...` 重定向到统一工作台。
+"""
 
 from pathlib import Path
 
