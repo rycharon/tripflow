@@ -26,7 +26,12 @@ flowchart LR
 
 ## 配置与启动
 
-先启动 PostgreSQL 16 并启用 `pgvector`，将 [.env.example](.env.example) 复制为 `.env`，填写配置：
+先将 [.env.example](.env.example) 复制为 `.env` 并填写配置（`LLM_*` 与 `AMAP_API_KEY`），然后启动 PostgreSQL 16 + `pgvector`：
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d
+```
 
 | 配置 | 要求 |
 | --- | --- |
@@ -39,10 +44,14 @@ flowchart LR
 | `TRIPFLOW_CONTEXT_RECENT_MESSAGES` | 超预算摘要时保留的近期完整消息数，默认 `6` |
 | `TRIPFLOW_DIRECT` | 默认为 `0`，使用进程代理；`1` 为直连上游 |
 
-在项目目录运行：
+首次拉取仓库需先按下方「[重建环境](#重建环境)」安装后端依赖并构建前端产物（`npm ci && npm run build`），随后在项目目录启动服务：
 
 ```powershell
+# Windows PowerShell
 .\Start-TripFlow.ps1
+
+# Linux / macOS
+.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8014
 ```
 
 打开 [行程工作台](http://127.0.0.1:8014/)。页面示例是按当前日期生成的实时需求模板；点击生成后真实调用模型和高德服务，不返回预设行程。缺少必填配置时服务启动失败；上游不可用时明确报错并保留已提交行程版本。
